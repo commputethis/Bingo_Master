@@ -7,26 +7,26 @@ A complete, self-hosted bingo solution that runs entirely in your browser with n
 
 **🎮 Live Demo:** [Play Bingo Master Online](https://commputethis.github.io/Bingo_Master/bingo.html)
 
-*Note: If you visit [https://commputethis.github.io/Bingo_Master/](https://commputethis.github.io/Bingo_Master/), click the link above to launch the caller.*
+_Note: If you visit [https://commputethis.github.io/Bingo\_Master/](https://commputethis.github.io/Bingo_Master/), click the link above to launch the caller._
 
 ---
 
 ## 📸 Screenshots
 
 | Dark Mode | Light Mode |
-| --------- | ---------- |
-| ![Dark Mode Main](screenshots/dark-mode-main.png) | ![Light Mode Main](screenshots/light-mode-main.png) |
-| *Main caller interface in dark mode* | *Main caller interface in light mode* |
+| --- | --- |
+| [![Dark Mode Main](https://github.com/commputethis/Bingo_Master/raw/main/screenshots/dark-mode-main.png)](https://github.com/commputethis/Bingo_Master/blob/main/screenshots/dark-mode-main.png) | [![Light Mode Main](https://github.com/commputethis/Bingo_Master/raw/main/screenshots/light-mode-main.png)](https://github.com/commputethis/Bingo_Master/blob/main/screenshots/light-mode-main.png) |
+| _Main caller interface in dark mode_ | _Main caller interface in light mode_ |
 
 | Card Generator | Player View |
-| ------------- | ----------- |
-| ![Card Generator](screenshots/card-generator.png) | ![Player View](screenshots/player-view.png) |
-| *Generate and print bingo cards* | *Large-format player display* |
+| --- | --- |
+| [![Card Generator](https://github.com/commputethis/Bingo_Master/raw/main/screenshots/card-generator.png)](https://github.com/commputethis/Bingo_Master/blob/main/screenshots/card-generator.png) | [![Player View](https://github.com/commputethis/Bingo_Master/raw/main/screenshots/player-view.png)](https://github.com/commputethis/Bingo_Master/blob/main/screenshots/player-view.png) |
+| _Generate and print bingo cards_ | _Large-format player display_ |
 
 | Winner Verification | Settings |
-| ------------------- | -------- |
-| ![Verification](screenshots/verification.png) | ![Settings](screenshots/settings.png) |
-| *Verify winning cards instantly* | *Customize your event* |
+| --- | --- |
+| [![Verification](https://github.com/commputethis/Bingo_Master/raw/main/screenshots/verification.png)](https://github.com/commputethis/Bingo_Master/blob/main/screenshots/verification.png) | [![Settings](https://github.com/commputethis/Bingo_Master/raw/main/screenshots/settings.png)](https://github.com/commputethis/Bingo_Master/blob/main/screenshots/settings.png) |
+| _Verify winning cards instantly_ | _Customize your event_ |
 
 ---
 
@@ -34,13 +34,32 @@ A complete, self-hosted bingo solution that runs entirely in your browser with n
 
 Bingo Master is a fully-featured bingo management system designed for charity events, community gatherings, and bingo nights. It generates unique bingo cards, calls numbers, verifies winners, and displays game information - all running locally in your web browser.
 
-## Quick Start (Online)
+## Recent Changes
 
-Want to try it out right now?
+### Reset Game (Keep Settings)
 
-👉 **[Launch Bingo Master](https://commputethis.github.io/Bingo_Master/bingo.html)**
+The Danger Zone on the Manage tab now offers **Reset Game (Keep Settings)** alongside **Clear All Data**.
 
-No download needed! The online version works exactly like the downloadable version. Your data is still stored locally in your browser.
+- Clears all generated cards, called numbers, board progress, the winning pattern (back to Normal) and the calling mode (back to Automatic), and stops the auto-call timer.
+- Keeps everything on the Settings tab: event name, sponsor name, card ID prefix, all four logos, auto-call interval, audio preferences and dark/light mode.
+- Shows a confirmation dialog listing exactly what will be cleared and what will be kept before anything is deleted.
+- Includes an **Export backup first** button inside the dialog.
+
+### Card IDs no longer repeat after a reset
+
+Card numbering used to be derived from how many cards currently existed, so clearing cards meant the next batch reused IDs like `A-001` and collided with cards already in players' hands. A saved counter now continues from the highest number used, including across resets and page reloads. The counter travels with exported backups.
+
+### Reset button renamed
+
+The Caller tab's reset button is now **Reset Called Numbers**. It still only clears called numbers and keeps cards. It previously shared the name "Reset Game" with the full reset action.
+
+### Blank event and sponsor names persist
+
+Clearing the Event Name or Sponsor Name field and saving used to restore the default text on the next page load. Both now stay blank until you type something.
+
+### Failed saves are reported
+
+Saving used to fail silently when browser storage filled up. A failed save now shows a message explaining the cause. The Settings tab also displays current storage usage and turns red past 80%, and logo uploads are checked against the recommended file size before being accepted.
 
 ## Features
 
@@ -81,11 +100,14 @@ No download needed! The online version works exactly like the downloadable versi
 - **Fullscreen support** with toggle button
 - **Customizable event name and sponsor** on cards and displays
 - **Optional logos** for event branding (left and right of header)
+
   - See [Logo Specifications](#logo-specifications) below
 
 ### Data Management
 
 - **Export/Import** - Backup or transfer to another machine via JSON file
+- **Reset Game (Keep Settings)** - Clear the game while keeping event info, logos and preferences
+- **Clear All Data** - Wipe everything, including settings and logos
 - **Local storage** - All data saved in your browser
 - **No Internet required** after initial load (downloadable version)
 
@@ -102,7 +124,7 @@ No download needed! The online version works exactly like the downloadable versi
 ### Display Sizes
 
 | Location | Max Width | Max Height | Notes |
-| - | - | - | - |
+| --- | --- | --- | --- |
 | Bingo Cards | 120px per logo | 60px | Positioned left/right above card grid |
 | Player View Window | 200px per logo | 80px | Larger display for projection |
 | Settings Preview | 150px | 100px | Thumbnail preview in settings panel |
@@ -121,6 +143,7 @@ No download needed! The online version works exactly like the downloadable versi
 - Upload separate versions for Light Mode and Dark Mode for best visibility
 - Logos are stored locally in your browser (base64 encoded) - they are not uploaded to any server
 - Maximum recommended total storage: ~5MB for all logos combined (browser localStorage limit)
+- Files over 500KB are rejected at upload with a reminder of the specs above
 
 ### Suggested Logo Dimensions
 
@@ -136,7 +159,7 @@ This gives you flexibility while ensuring the logos look crisp when scaled down 
 
 ### Option 1: Use Online (Easiest)
 
-Simply visit: **[https://commputethis.github.io/Bingo_Master/bingo.html](https://commputethis.github.io/Bingo_Master/bingo.html)**
+Simply visit: **[https://commputethis.github.io/Bingo\_Master/bingo.html](https://commputethis.github.io/Bingo_Master/bingo.html)**
 
 Your data is stored in your browser's local storage just like the downloaded version.
 
@@ -151,9 +174,8 @@ Your data is stored in your browser's local storage just like the downloaded ver
 ### Before Your Event
 
 1. **Open Bingo Master**:
-   - **Online**: Visit [https://commputethis.github.io/Bingo_Master/bingo.html](https://commputethis.github.io/Bingo_Master/bingo.html)
+   - **Online**: Visit [https://commputethis.github.io/Bingo\_Master/bingo.html](https://commputethis.github.io/Bingo_Master/bingo.html)
    - **Offline**: Double-click `bingo.html`
-
 2. **Configure Settings** (Settings tab):
    - Enter your **Event Name**
    - Enter **Sponsor Name** (appears on cards)
@@ -162,13 +184,11 @@ Your data is stored in your browser's local storage just like the downloaded ver
    - Adjust **Auto-Call Interval** if needed
    - Configure **Audio** settings
    - Choose **Dark Mode** or **Light Mode**
-
 3. **Generate Cards** (Generate Cards tab):
    - Enter number of cards needed
    - Click **Generate Cards**
    - Click **Print All Cards (4 per page)**
    - Distribute printed cards to players
-
 4. **Export Backup** (Manage tab - recommended):
    - Click **Export All Data**
    - Save the `.json` file as backup
@@ -181,9 +201,8 @@ Your data is stored in your browser's local storage just like the downloaded ver
    - Select **Calling Mode: Automatic**
    - Select **Winning Pattern** from dropdown
    - Click **Call Next Number** or enable **Auto Call**
-
 2. **Display for Players** (Player View Window):
-   - **Opend in a New Window**
+   - **Opened in a New Window**
    - Drag window to projector/second screen
    - Click **Full Screen** button if desired
 
@@ -192,14 +211,11 @@ Your data is stored in your browser's local storage just like the downloaded ver
 1. **Open Caller** (Caller tab):
    - Select **Calling Mode: Manual**
    - Select **Winning Pattern**
-
 2. **Call Numbers**:
    - When physical caller announces a number, click it on the board
    - Or use **Auto Call** with audio if desired
-
 3. **Undo if needed**:
    - Click **Undo Last Call** if wrong number entered
-
 4. **Display for Players** (same as automatic mode)
 
 ### Verify Winners
@@ -212,7 +228,8 @@ Your data is stored in your browser's local storage just like the downloaded ver
 ### After Your Event
 
 - **Export Data** (Manage tab) to save for next time
-- **Clear All Data** when ready to start fresh
+- **Reset Game (Keep Settings)** (Manage tab) to clear cards and called numbers for another round while keeping your event branding and preferences
+- **Clear All Data** when ready to start completely fresh, settings and logos included
 
 ## Calling Modes Explained
 
@@ -232,7 +249,7 @@ Your data is stored in your browser's local storage just like the downloaded ver
 ## Audio Settings
 
 | Setting | Description |
-| ------- | ----------- |
+| --- | --- |
 | Enable Audio Calling | Master on/off switch for all audio |
 | Voice | Select system voice to use |
 | Speak Manual Calls | When OFF: Audio only during Auto Call. When ON: Audio for all calls |
@@ -266,7 +283,7 @@ Your data is stored in your browser's local storage just like the downloaded ver
 ## Winning Patterns
 
 | Pattern | Description |
-| ------- | ----------- |
+| --- | --- |
 | Normal | Any horizontal, vertical, or diagonal line |
 | 4 Corners | All four corner spaces |
 | Outside Edge | Perimeter of the card |
@@ -291,7 +308,10 @@ All data is stored locally in your browser using LocalStorage:
 - Dark/light mode preference
 
 **Important**: Clearing browser data will delete all cards and history. Use **Export** to create backups!
+
 **Note for Private/Incognito Mode**: Data may not persist between sessions in private browsing mode.
+
+Browsers cap LocalStorage at roughly 5MB per site. The Settings tab shows current usage, and saving fails with a visible message rather than silently once that limit is reached.
 
 ## Troubleshooting
 
@@ -313,6 +333,11 @@ All data is stored locally in your browser using LocalStorage:
 - Data may have been cleared by browser cleanup
 - Regular exports recommended
 
+### Save Settings does nothing?
+
+- Check the storage meter on the Settings tab. If it is red, remove a logo or export and clear old data.
+- Oversized logo files are the usual cause. Resize them to the specs in [Logo Specifications](#logo-specifications).
+
 ### Fullscreen not working?
 
 - Some browsers require user interaction before allowing fullscreen
@@ -327,7 +352,7 @@ All data is stored locally in your browser using LocalStorage:
 ## Browser Compatibility
 
 | Browser | Support Level |
-| ------- | ------------ |
+| --- | --- |
 | Chrome | ✅ Full support |
 | Firefox | ✅ Full support |
 | Edge | ✅ Full support |
@@ -337,15 +362,17 @@ All data is stored locally in your browser using LocalStorage:
 ## Keyboard Shortcuts
 
 - **ESC**: Exit fullscreen
+- **ESC**: Close the Reset Game confirmation dialog
 
 ## Source Code
 
-View the source code or contribute on GitHub:  
-[https://github.com/commputethis/Bingo_Master](https://github.com/commputethis/Bingo_Master)
+View the source code or contribute on GitHub:
+
+[https://github.com/commputethis/Bingo\_Master](https://github.com/commputethis/Bingo_Master)
 
 ## License
 
-AGPL-3.0 — See [LICENSE](LICENSE) for details.
+AGPL-3.0 — See [LICENSE](https://github.com/commputethis/Bingo_Master/blob/main/LICENSE) for details.
 
 Copyright (c) 2026 David Prows
 

@@ -615,7 +615,7 @@
             }
             
             .bingo-cell.free { 
-                background: white !important;
+                background: white !important; 
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -623,17 +623,17 @@
             .card-event-name { 
                 font-size: 14px !important; 
                 font-weight: bold; 
-                color: var(--primary-color) !important;
+                color: var(--primary-color) !important; 
             }
             
             .card-sponsor-name { 
                 font-size: 12px !important; 
-                color: #666 !important;
+                color: #666 !important; 
             }
             
             .card-id { 
                 font-size: 11px !important; 
-                color: #666 !important;
+                color: #666 !important; 
             }
         }
         
@@ -861,6 +861,19 @@
             border-radius: 4px;
         }
 
+        .storage-meter {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .storage-meter.near-limit {
+            color: var(--accent-red);
+            font-weight: 600;
+        }
+
+        body.dark-mode .storage-meter { color: #aaa; }
+
         /* Manage Section Styles */
         .manage-section {
             margin-top: 20px;
@@ -886,6 +899,53 @@
 
         .danger-zone h3 {
             color: var(--accent-red);
+        }
+
+        /* Reset confirmation modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            padding: 20px;
+            overflow-y: auto;
+            justify-content: center;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: white;
+            color: #222;
+            max-width: 720px;
+            width: 100%;
+            height: fit-content;
+            margin: 40px auto;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            text-align: left;
+        }
+
+        body.dark-mode .modal { background: var(--dark-panel); color: #eee; }
+        .modal h3 { color: var(--accent-red); margin-bottom: 8px; }
+        .modal-intro { color: #555; margin-bottom: 18px; }
+        body.dark-mode .modal-intro { color: #bbb; }
+        .modal-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .modal-col { padding: 14px 16px; border-radius: 8px; border: 2px solid; }
+        .modal-col h4 { margin-bottom: 8px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .modal-col ul { padding-left: 18px; font-size: 0.9rem; line-height: 1.6; }
+        .modal-col.cleared { background: rgba(244,67,54,0.08); border-color: var(--accent-red); }
+        .modal-col.cleared h4 { color: var(--accent-red); }
+        .modal-col.kept { background: rgba(76,175,80,0.08); border-color: var(--accent-green); }
+        .modal-col.kept h4 { color: var(--accent-green); }
+        .modal-note { margin-top: 16px; font-size: 0.85rem; color: #666; }
+        body.dark-mode .modal-note { color: #aaa; }
+        .modal-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+        @media (max-width: 640px) {
+            .modal-columns { grid-template-columns: 1fr; }
         }
 
         /* Utility Classes */
@@ -1018,13 +1078,13 @@
                     <p class="mb-15">Click any number on the board above to mark it as called</p>
                     <div id="manualError"></div>
                     <button onclick="undoLastCall()" class="secondary orange">↩️ Undo Last Call</button>
-                    <button class="danger" onclick="resetGame()">Reset Game</button>
+                    <button class="danger" onclick="resetGame()">Reset Called Numbers</button>
                 </div>
                 
                 <div class="controls">
                     <button onclick="callNextNumber()" id="callNextBtn">Call Next Number</button>
                     <button class="secondary" onclick="toggleAutoCall()" id="autoBtn">Auto Call: OFF</button>
-                    <button class="danger" onclick="resetGame()" id="rstBtn">Reset Game</button>
+                    <button class="danger" onclick="resetGame()" id="rstBtn">Reset Called Numbers</button>
                 </div>
             </div>
         </div>
@@ -1139,6 +1199,10 @@
                     <p class="text-muted text-small mb-15">
                         Upload different logos for light and dark modes. The appropriate logo will display based on the current theme.
                     </p>
+                    <p class="text-muted text-small mb-15">
+                        Recommended: PNG with transparency or JPG, 200-400 px wide, under 500 KB each. Larger files may stop settings from saving.
+                    </p>
+                    <p class="storage-meter" id="storageMeter"></p>
                     
                     <div class="settings-logos-grid">
                         <div class="logo-section">
@@ -1212,8 +1276,52 @@
             
             <div class="danger-zone">
                 <h3>Danger Zone</h3>
-                <button class="danger" onclick="clearAllData()">Clear All Data</button>
-                <p class="mt-20 text-muted">This deletes all cards and game history permanently.</p>
+
+                <button class="orange" onclick="openResetModal()">Reset Game (Keep Settings)</button>
+                <p class="mt-20 text-muted">Clears cards, called numbers, pattern and calling mode. Event info, logos and preferences are kept.</p>
+
+                <button class="danger mt-20" onclick="clearAllData()">Clear All Data</button>
+                <p class="mt-20 text-muted">This deletes everything, including settings and logos.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="resetModal" onclick="if (event.target === this) closeResetModal()">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+            <h3 id="resetModalTitle">Reset game and keep settings?</h3>
+            <p class="modal-intro">This clears the current game. Everything on the Settings page survives.</p>
+
+            <div class="modal-columns">
+                <div class="modal-col cleared">
+                    <h4>Will be cleared</h4>
+                    <ul>
+                        <li>All generated cards <strong id="resetCardCount">(0)</strong></li>
+                        <li>All called numbers and board progress</li>
+                        <li>Winning pattern (back to Normal)</li>
+                        <li>Calling mode (back to Automatic)</li>
+                        <li>Card reprint selection</li>
+                        <li>Auto-call timer is stopped</li>
+                    </ul>
+                </div>
+                <div class="modal-col kept">
+                    <h4>Will be kept</h4>
+                    <ul>
+                        <li>Event name and sponsor name</li>
+                        <li>Card ID prefix</li>
+                        <li>All four event logos</li>
+                        <li>Auto-call interval</li>
+                        <li>Audio toggle, voice and speak-manual setting</li>
+                        <li>Dark / light mode</li>
+                    </ul>
+                </div>
+            </div>
+
+            <p class="modal-note">Cards already printed and handed out will no longer verify after this. New card IDs continue from the last number used, so fresh cards never collide with those old IDs.</p>
+
+            <div class="modal-actions">
+                <button class="secondary" onclick="exportData()">Export backup first</button>
+                <button class="secondary" onclick="closeResetModal()">Cancel</button>
+                <button class="danger" onclick="confirmResetGame()">Reset Game</button>
             </div>
         </div>
     </div>
@@ -1227,7 +1335,9 @@
             DEFAULT_AUTO_CALL_SECONDS: 5,
             ANIMATION_DURATION: 200,
             PRINT_DELAY: 500,
-            UPDATE_INTERVAL: 1000
+            UPDATE_INTERVAL: 1000,
+            LOGO_MAX_INPUT_BYTES: 500 * 1024,
+            STORAGE_BUDGET: 5 * 1024 * 1024
         };
 
         const STORAGE_KEYS = {
@@ -1252,6 +1362,7 @@
             eventName: 'Charity Bingo Night',
             sponsorName: 'Sponsored by Local Business',
             cardPrefix: 'A-',
+            nextCardNumber: 1,
             autoCallSeconds: CONFIG.DEFAULT_AUTO_CALL_SECONDS
         };
 
@@ -1317,6 +1428,46 @@
             return el;
         }
 
+        let storageErrorShown = false;
+
+        function formatBytes(n) {
+            if (n < 1024) return `${n} B`;
+            if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+            return `${(n / 1024 / 1024).toFixed(1)} MB`;
+        }
+
+        function isQuotaError(err) {
+            return !!err && (
+                err.name === 'QuotaExceededError' ||
+                err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+                err.code === 22 ||
+                err.code === 1014
+            );
+        }
+
+        function storageUsedBytes() {
+            let total = 0;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                total += key.length + (localStorage.getItem(key) || '').length;
+            }
+            return total * 2; // UTF-16 code units
+        }
+
+        function updateStorageMeter() {
+            const el = getEl('storageMeter');
+            if (!el) return;
+            const used = storageUsedBytes();
+            el.textContent = `Browser storage: ${formatBytes(used)} of roughly ${formatBytes(CONFIG.STORAGE_BUDGET)} used`;
+            el.classList.toggle('near-limit', used > CONFIG.STORAGE_BUDGET * 0.8);
+        }
+
+        function handleStorageError(err) {
+            if (!isQuotaError(err) || storageErrorShown) return;
+            storageErrorShown = true;
+            alert('Browser storage is full, so changes are not being saved.\n\nExport All Data to make a backup, then remove a logo or clear old cards to free space.');
+        }
+
         // Dark mode functions
         function toggleDarkMode() {
             const isDark = document.body.classList.toggle('dark-mode');
@@ -1338,19 +1489,38 @@
         }
 
         function previewLogo(position, mode) {
-            const inputId = `${position}${capitalize(mode)}LogoInput`;
-            const previewId = `${position}${capitalize(mode)}LogoPreview`;
-            const input = getEl(inputId);
-            const preview = getEl(previewId);
-            
-            if (input.files?.[0]) {
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    logoData[position][mode] = e.target.result;
-                    preview.innerHTML = `<img src="${e.target.result}" alt="${position} ${mode} logo">`;
-                };
-                reader.readAsDataURL(input.files[0]);
+            const input = getEl(`${position}${capitalize(mode)}LogoInput`);
+            const preview = getEl(`${position}${capitalize(mode)}LogoPreview`);
+            const file = input.files?.[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                alert('Please choose an image file (PNG or JPG).');
+                input.value = '';
+                return;
             }
+
+            if (file.size > CONFIG.LOGO_MAX_INPUT_BYTES) {
+                alert(
+                    `That logo is ${formatBytes(file.size)}, over the ${formatBytes(CONFIG.LOGO_MAX_INPUT_BYTES)} limit.\n\n` +
+                    'Logos are stored in the browser, so oversized files can stop settings from saving.\n\n' +
+                    'Recommended: PNG with transparency or JPG, 200-400 px wide, under 500 KB each.'
+                );
+                input.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                logoData[position][mode] = e.target.result;
+                preview.innerHTML = `<img src="${e.target.result}" alt="${position} ${mode} logo">`;
+                updateStorageMeter();
+
+                if (storageUsedBytes() > CONFIG.STORAGE_BUDGET * 0.8) {
+                    alert('Browser storage is getting full. Remove a logo or clear old cards before saving.');
+                }
+            };
+            reader.readAsDataURL(file);
         }
 
         function clearLogo(position, mode) {
@@ -1359,6 +1529,7 @@
             logoData[position][mode] = null;
             getEl(inputId).value = '';
             getEl(previewId).innerHTML = '<span class="placeholder">No logo</span>';
+            updateStorageMeter();
         }
 
         function loadLogos() {
@@ -1392,7 +1563,8 @@
                 gameState: {
                     calledNumbers: gameState.calledNumbers,
                     cards: gameState.cards,
-                    currentPattern: gameState.currentPattern
+                    currentPattern: gameState.currentPattern,
+                    nextCardNumber: gameState.nextCardNumber
                 },
                 settings: {
                     eventName: gameState.eventName,
@@ -1454,8 +1626,9 @@
                 calledNumbers: data.gameState.calledNumbers || [],
                 cards: data.gameState.cards || {},
                 currentPattern: data.gameState.currentPattern || 'normal',
-                eventName: data.settings.eventName || 'Charity Bingo Night',
-                sponsorName: data.settings.sponsorName || 'Sponsored by Local Business',
+                nextCardNumber: data.gameState.nextCardNumber || 1,
+                eventName: data.settings.eventName ?? 'Charity Bingo Night',
+                sponsorName: data.settings.sponsorName ?? 'Sponsored by Local Business',
                 cardPrefix: data.settings.cardPrefix || 'A-',
                 autoCallSeconds: data.settings.autoCallSeconds || CONFIG.DEFAULT_AUTO_CALL_SECONDS,
             });
@@ -1645,6 +1818,7 @@
             updatePattern();
             updateStats();
             updateCardUI();
+            updateStorageMeter();
         }
 
         function loadAllData() {
@@ -1659,7 +1833,8 @@
                 Object.assign(gameState, {
                     calledNumbers: parsed.calledNumbers || [],
                     cards: parsed.cards || {},
-                    currentPattern: parsed.currentPattern || 'normal'
+                    currentPattern: parsed.currentPattern || 'normal',
+                    nextCardNumber: parsed.nextCardNumber || 1
                 });
             }
             getEl('winningPattern').value = gameState.currentPattern;
@@ -1671,8 +1846,8 @@
             if (saved) {
                 const settings = JSON.parse(saved);
                 Object.assign(gameState, {
-                    eventName: settings.eventName || 'Charity Bingo Night',
-                    sponsorName: settings.sponsorName || 'Sponsored by Local Business',
+                    eventName: settings.eventName ?? 'Charity Bingo Night',
+                    sponsorName: settings.sponsorName ?? 'Sponsored by Local Business',
                     cardPrefix: settings.cardPrefix || 'A-',
                     autoCallSeconds: settings.autoCallSeconds || CONFIG.DEFAULT_AUTO_CALL_SECONDS
                 });
@@ -1685,29 +1860,32 @@
         }
         
         function saveSettings() {
-            Object.assign(gameState, {
-                eventName: getEl('eventNameInput').value,
-                sponsorName: getEl('sponsorNameInput').value,
+            const payload = {
+                eventName: getEl('eventNameInput').value.trim(),
+                sponsorName: getEl('sponsorNameInput').value.trim(),
                 cardPrefix: getEl('cardPrefixInput').value || 'A-',
                 autoCallSeconds: parseInt(getEl('autoCallInterval').value) || CONFIG.DEFAULT_AUTO_CALL_SECONDS
-            });
-            
-            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({
-                eventName: gameState.eventName,
-                sponsorName: gameState.sponsorName,
-                cardPrefix: gameState.cardPrefix,
-                autoCallSeconds: gameState.autoCallSeconds
-            }));
+            };
 
-            localStorage.setItem(STORAGE_KEYS.AUDIO, JSON.stringify({
-                enabled: getEl('audioCallEnabled').checked,
-                voiceIndex: getEl('voiceSelect').value,
-                speakManualCalls: getEl('speakManualCalls').checked
-            }));
-            
-            localStorage.setItem(STORAGE_KEYS.LOGOS, JSON.stringify(logoData));
-            
+            try {
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(payload));
+                localStorage.setItem(STORAGE_KEYS.AUDIO, JSON.stringify({
+                    enabled: getEl('audioCallEnabled').checked,
+                    voiceIndex: getEl('voiceSelect').value,
+                    speakManualCalls: getEl('speakManualCalls').checked
+                }));
+                localStorage.setItem(STORAGE_KEYS.LOGOS, JSON.stringify(logoData));
+            } catch (err) {
+                alert(isQuotaError(err)
+                    ? 'Settings were NOT saved: browser storage is full.\n\nThe logos take up the most room. Remove one, use a smaller file, or export a backup and clear old data first.'
+                    : 'Settings were NOT saved: ' + err.message);
+                updateStorageMeter();
+                return;
+            }
+
+            Object.assign(gameState, payload);
             updateDisplaySettings();
+            updateStorageMeter();
             alert('Settings saved!');
         }
         
@@ -1747,6 +1925,12 @@
         }
         
         function setupEventListeners() {
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && getEl('resetModal').classList.contains('open')) {
+                    closeResetModal();
+                }
+            });
+
             // Card list delegation only
             const cardList = getEl('cardList');
             if (cardList) {
@@ -1806,11 +1990,16 @@
         }
         
         function saveGameState() {
-            localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ 
-                calledNumbers: gameState.calledNumbers, 
-                cards: gameState.cards,
-                currentPattern: gameState.currentPattern
-            }));
+            try {
+                localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify({ 
+                    calledNumbers: gameState.calledNumbers, 
+                    cards: gameState.cards,
+                    currentPattern: gameState.currentPattern,
+                    nextCardNumber: gameState.nextCardNumber
+                }));
+            } catch (err) {
+                handleStorageError(err);
+            }
         }
         
         function resetAvailableNumbers() {
@@ -1969,16 +2158,16 @@
             
             const container = getEl('cardsContainer');
             container.innerHTML = '';
-            const existingCards = Object.keys(gameState.cards).length;
+            let cardNum = getNextCardNumber();
             
-            for (let i = 1; i <= count; i++) {
-                const cardNum = existingCards + i;
+            for (let i = 1; i <= count; i++, cardNum++) {
                 const cardId = `${gameState.cardPrefix}${String(cardNum).padStart(3, '0')}`;
                 const card = createCard(cardId);
                 gameState.cards[cardId] = card;
                 container.appendChild(renderCard(card));
             }
             
+            gameState.nextCardNumber = cardNum;
             saveGameState();
             updateCardUI();
             alert(`Generated ${count} cards! Click Print All Cards to print them.`);
@@ -2450,6 +2639,67 @@
 </html>`);
         }
         
+        // Highest card number in use, so cleared cards never reuse IDs.
+        // Max of the stored counter and the IDs actually present, so imported
+        // or hand-edited state can't collide either.
+        function getNextCardNumber() {
+            const prefix = gameState.cardPrefix || '';
+            const fromIds = Object.keys(gameState.cards).reduce((max, id) => {
+                const n = parseInt(String(id).replace(prefix, ''), 10);
+                return Number.isFinite(n) && n > max ? n : max;
+            }, 0);
+            const stored = Number.isFinite(gameState.nextCardNumber) ? gameState.nextCardNumber : 1;
+            return Math.max(fromIds + 1, stored, 1);
+        }
+
+        function openResetModal() {
+            getEl('resetCardCount').textContent = `(${Object.keys(gameState.cards).length})`;
+            getEl('resetModal').classList.add('open');
+        }
+
+        function closeResetModal() {
+            getEl('resetModal').classList.remove('open');
+        }
+
+        function confirmResetGame() {
+            closeResetModal();
+            resetGameKeepSettings();
+        }
+
+        // Wipes the game. Leaves every Settings-page value untouched.
+        function resetGameKeepSettings() {
+            if (gameState.isAutoCalling) toggleAutoCall();
+
+            gameState.calledNumbers = [];
+            gameState.cards = {};
+            gameState.currentPattern = 'normal';
+            gameState.isAutoCalling = false;
+            gameState.autoCallInterval = null;
+            resetAvailableNumbers();
+
+            selectedCards.clear();
+
+            // Calling mode lives on the Caller tab, not the Settings tab
+            localStorage.setItem(STORAGE_KEYS.CALLING_MODE, 'auto');
+            getEl('callingMode').value = 'auto';
+            toggleCallingMode();
+
+            // Rewrite game state only. SETTINGS, AUDIO, LOGOS and DARK_MODE stay.
+            localStorage.removeItem(STORAGE_KEYS.GAME_STATE);
+            saveGameState();
+
+            getEl('cardsContainer').innerHTML = '';
+            getEl('autoBtn').textContent = 'Auto Call: OFF';
+            getEl('verificationResult').innerHTML = '';
+            getEl('verifyCardId').value = '';
+            updateCardCount();
+            updateCardList();
+            updatePattern();
+            createBoards();
+            updateStats();
+            updateDisplay(null);
+        }
+
         function clearAllData() {
             if (!confirm('Clear ALL data? This cannot be undone!')) return;
             
@@ -2470,6 +2720,7 @@
             gameState.eventName = 'Charity Bingo Night';
             gameState.sponsorName = 'Sponsored by Local Business';
             gameState.cardPrefix = 'A-';
+            gameState.nextCardNumber = 1;
             gameState.autoCallSeconds = CONFIG.DEFAULT_AUTO_CALL_SECONDS;
             
             // Reset logo data
@@ -2482,6 +2733,10 @@
             // Update ALL UI elements
             getEl('cardsContainer').innerHTML = '';
             getEl('autoBtn').textContent = 'Auto Call: OFF';
+            getEl('callingMode').value = 'auto';
+            toggleCallingMode();
+            getEl('verificationResult').innerHTML = '';
+            getEl('verifyCardId').value = '';
             updateCardCount();
             updateCardList();
             createBoards();
@@ -2503,7 +2758,9 @@
             getEl('eventNameInput').value = gameState.eventName;
             getEl('sponsorNameInput').value = gameState.sponsorName;
             getEl('cardPrefixInput').value = gameState.cardPrefix;
+            getEl('autoCallInterval').value = gameState.autoCallSeconds;
             
+            updateStorageMeter();
             alert('All data cleared!');
         }
         
