@@ -28,6 +28,16 @@ _Note: If you visit [https://commputethis.github.io/Bingo\_Master/](https://comm
 | [![Verification](https://github.com/commputethis/Bingo_Master/raw/main/screenshots/verification.png)](https://github.com/commputethis/Bingo_Master/blob/main/screenshots/verification.png) | [![Settings](https://github.com/commputethis/Bingo_Master/raw/main/screenshots/settings.png)](https://github.com/commputethis/Bingo_Master/blob/main/screenshots/settings.png) |
 | _Verify winning cards instantly_ | _Customize your event_ |
 
+| Manage | Reset Confirmation |
+| --- | --- |
+| [![Manage](https://github.com/commputethis/Bingo_Master/raw/main/screenshots/manage.png)](https://github.com/commputethis/Bingo_Master/blob/main/screenshots/manage.png) | [![Reset confirmation](https://github.com/commputethis/Bingo_Master/raw/main/screenshots/reset-dialog.png)](https://github.com/commputethis/Bingo_Master/blob/main/screenshots/reset-dialog.png) |
+| _Backup, reset and clear options_ | _Dialog showing what is cleared and kept_ |
+
+| Clear Confirmation |
+| --- |
+| [![Clear confirmation](https://github.com/commputethis/Bingo_Master/raw/main/screenshots/clear-dialog.png)](https://github.com/commputethis/Bingo_Master/blob/main/screenshots/clear-dialog.png) |
+| _Dialog showing what is deleted when nothing is kept_ |
+
 ---
 
 ## Overview
@@ -35,6 +45,21 @@ _Note: If you visit [https://commputethis.github.io/Bingo\_Master/](https://comm
 Bingo Master is a fully-featured bingo management system designed for charity events, community gatherings, and bingo nights. It generates unique bingo cards, calls numbers, verifies winners, and displays game information - all running locally in your web browser.
 
 ## Recent Changes
+
+### Five new winning patterns, Martini Glass removed
+
+The pattern list now includes **Big Diamond**, **Kite**, **Postage Stamp**, **Heart** and **Inside 4 Corners**. **Martini Glass** has been removed, and the dropdown is now sorted alphabetically by pattern name.
+
+- **Postage Stamp** is a 2x2 block in the top-right corner, where a stamp goes on an envelope.
+- **Kite** points to the upper-left corner, with the head in the top-left and the tail running down the diagonal.
+- **Heart** is an outline rather than a filled shape.
+- **Inside 4 Corners** is the four corners of the inner 3x3 square, a deliberate sibling to the existing 4 Corners.
+
+That makes 16 patterns. A saved game using the removed Martini Glass falls back to Normal when loaded.
+
+### Confirmation dialogs replace browser pop-ups
+
+Both destructive actions in the Danger Zone now open a styled dialog instead of a browser `confirm()` box. Each lists exactly what is cleared and what survives, and offers an **Export backup first** button. The Clear All Data dialog notes that nothing is kept and points to Reset Game as the lighter option.
 
 ### Reset Game (Keep Settings)
 
@@ -87,7 +112,7 @@ Saving used to fail silently when browser storage filled up. A failed save now s
 
 ### Winner Verification
 
-- **12 winning patterns**: Normal, 4 Corners, Outside Edge, Cover All, Inner Frame, Windmill, X, Plus, Checkerboard, Smiley Face, Martini Glass, Bow Tie
+- **16 winning patterns**, each shown in the [Pattern Previews](#pattern-previews) section
 - **Visual pattern display** showing required spaces
 - **Instant card verification** by ID
 - **Fraud prevention** with unique card tracking
@@ -282,20 +307,41 @@ Your data is stored in your browser's local storage just like the downloaded ver
 
 ## Winning Patterns
 
+Listed alphabetically, matching the dropdown order.
+
 | Pattern | Description |
 | --- | --- |
-| Normal | Any horizontal, vertical, or diagonal line |
 | 4 Corners | All four corner spaces |
-| Outside Edge | Perimeter of the card |
+| Big Diamond | Widest diamond that fits the card |
+| Bow Tie | Hourglass bow tie shape |
+| Checkerboard | Alternating pattern |
 | Cover All | Every space marked |
+| Heart | Outline of a heart |
 | Inner Frame | 3x3 center square |
+| Inside 4 Corners | Four corners of the inner 3x3 square |
+| Kite | Arrow pointing to the upper-left corner |
+| Normal | Any horizontal, vertical, or diagonal line |
+| Outside Edge | Perimeter of the card |
+| Plus | Center row and column |
+| Postage Stamp | 2x2 block in the top-right corner |
+| Smiley Face | Eyes and smile pattern |
 | Windmill | Windmill shape pattern |
 | X | Both diagonals |
-| Plus | Center row and column |
-| Checkerboard | Alternating pattern |
-| Smiley Face | Eyes and smile pattern |
-| Martini Glass | Classic martini shape |
-| Bow Tie | Hourglass bow tie shape |
+
+## Pattern Previews
+
+Each preview shows the spaces that must be marked. The centre space is always free.
+
+| | | | |
+| --- | --- | --- | --- |
+| [![4 Corners](screenshots/pattern-4-corners.png)](screenshots/pattern-4-corners.png) | [![Big Diamond](screenshots/pattern-big-diamond.png)](screenshots/pattern-big-diamond.png) | [![Bow Tie](screenshots/pattern-bow-tie.png)](screenshots/pattern-bow-tie.png) | [![Checkerboard](screenshots/pattern-checkerboard.png)](screenshots/pattern-checkerboard.png) |
+| 4 Corners | Big Diamond | Bow Tie | Checkerboard |
+| [![Cover All](screenshots/pattern-cover-all.png)](screenshots/pattern-cover-all.png) | [![Heart](screenshots/pattern-heart.png)](screenshots/pattern-heart.png) | [![Inner Frame](screenshots/pattern-inner-frame.png)](screenshots/pattern-inner-frame.png) | [![Inside 4 Corners](screenshots/pattern-inside-4-corners.png)](screenshots/pattern-inside-4-corners.png) |
+| Cover All | Heart | Inner Frame | Inside 4 Corners |
+| [![Kite](screenshots/pattern-kite.png)](screenshots/pattern-kite.png) | [![Normal](screenshots/pattern-normal.png)](screenshots/pattern-normal.png) | [![Outside Edge](screenshots/pattern-outside-edge.png)](screenshots/pattern-outside-edge.png) | [![Plus](screenshots/pattern-plus.png)](screenshots/pattern-plus.png) |
+| Kite | Normal | Outside Edge | Plus |
+| [![Postage Stamp](screenshots/pattern-postage-stamp.png)](screenshots/pattern-postage-stamp.png) | [![Smiley Face](screenshots/pattern-smiley-face.png)](screenshots/pattern-smiley-face.png) | [![Windmill](screenshots/pattern-windmill.png)](screenshots/pattern-windmill.png) | [![X](screenshots/pattern-x.png)](screenshots/pattern-x.png) |
+| Postage Stamp | Smiley Face | Windmill | X |
 
 ## Data Storage
 
@@ -362,7 +408,7 @@ Browsers cap LocalStorage at roughly 5MB per site. The Settings tab shows curren
 ## Keyboard Shortcuts
 
 - **ESC**: Exit fullscreen
-- **ESC**: Close the Reset Game confirmation dialog
+- **ESC**: Close a confirmation dialog
 
 ## Source Code
 

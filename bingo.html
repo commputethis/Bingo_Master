@@ -901,7 +901,7 @@
             color: var(--accent-red);
         }
 
-        /* Reset confirmation modal */
+        /* Confirmation modals */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -1035,18 +1035,22 @@
                 <div class="pattern-selector">
                     <label>Select Winning Pattern:</label>
                     <select id="winningPattern" onchange="updatePattern()">
-                        <option value="normal">Normal (Any Line)</option>
                         <option value="corners">4 Corners</option>
-                        <option value="outside">Outside Edge</option>
+                        <option value="bigdiamond">Big Diamond</option>
+                        <option value="bowtie">Bow Tie</option>
+                        <option value="checkerboard">Checkerboard</option>
                         <option value="coverall">Cover All</option>
+                        <option value="heart">Heart</option>
                         <option value="inner">Inner Frame</option>
+                        <option value="insidecorners">Inside 4 Corners</option>
+                        <option value="kite">Kite</option>
+                        <option value="normal">Normal (Any Line)</option>
+                        <option value="outside">Outside Edge</option>
+                        <option value="plus">Plus</option>
+                        <option value="postagestamp">Postage Stamp</option>
+                        <option value="smiley">Smiley Face</option>
                         <option value="windmill">Windmill</option>
                         <option value="x">X</option>
-                        <option value="plus">Plus</option>
-                        <option value="checkerboard">Checkerboard</option>
-                        <option value="smiley">Smiley Face</option>
-                        <option value="martini">Martini Glass</option>
-                        <option value="bowtie">Bow Tie</option>
                     </select>
                 </div>
 
@@ -1280,7 +1284,7 @@
                 <button class="orange" onclick="openResetModal()">Reset Game (Keep Settings)</button>
                 <p class="mt-20 text-muted">Clears cards, called numbers, pattern and calling mode. Event info, logos and preferences are kept.</p>
 
-                <button class="danger mt-20" onclick="clearAllData()">Clear All Data</button>
+                <button class="danger mt-20" onclick="openClearModal()">Clear All Data</button>
                 <p class="mt-20 text-muted">This deletes everything, including settings and logos.</p>
             </div>
         </div>
@@ -1322,6 +1326,43 @@
                 <button class="secondary" onclick="exportData()">Export backup first</button>
                 <button class="secondary" onclick="closeResetModal()">Cancel</button>
                 <button class="danger" onclick="confirmResetGame()">Reset Game</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="clearModal" onclick="if (event.target === this) closeClearModal()">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clearModalTitle">
+            <h3 id="clearModalTitle">Clear all data?</h3>
+            <p class="modal-intro">This wipes everything and returns the app to a first-run state. It cannot be undone.</p>
+
+            <div class="modal-columns">
+                <div class="modal-col cleared">
+                    <h4>Will be deleted</h4>
+                    <ul>
+                        <li>All generated cards</li>
+                        <li>All called numbers and board progress</li>
+                        <li>Event name, sponsor name and card ID prefix</li>
+                        <li>All four event logos</li>
+                        <li>Auto-call interval and audio settings</li>
+                        <li>Winning pattern and calling mode</li>
+                        <li>Dark / light mode preference</li>
+                        <li>Card numbering counter</li>
+                    </ul>
+                </div>
+                <div class="modal-col kept">
+                    <h4>Will be kept</h4>
+                    <ul>
+                        <li>Nothing. Every setting returns to its default.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <p class="modal-note">Use <strong>Reset Game (Keep Settings)</strong> instead if you only want a fresh game and want to keep your event branding.</p>
+
+            <div class="modal-actions">
+                <button class="secondary" onclick="exportData()">Export backup first</button>
+                <button class="secondary" onclick="closeClearModal()">Cancel</button>
+                <button class="danger" onclick="confirmClearAllData()">Clear Everything</button>
             </div>
         </div>
     </div>
@@ -1370,36 +1411,44 @@
         let elements = {};
         let playerWindow = null;
 
-        // Pattern names map
+        // Pattern names map - alphabetical by display name
         const patternNames = {
-            normal: 'Normal (Any Line)',
             corners: '4 Corners',
-            outside: 'Outside Edge',
-            coverall: 'Cover All',
-            inner: 'Inner Frame',
-            windmill: 'Windmill',
-            x: 'X',
-            plus: 'Plus',
+            bigdiamond: 'Big Diamond',
+            bowtie: 'Bow Tie',
             checkerboard: 'Checkerboard',
+            coverall: 'Cover All',
+            heart: 'Heart',
+            inner: 'Inner Frame',
+            insidecorners: 'Inside 4 Corners',
+            kite: 'Kite',
+            normal: 'Normal (Any Line)',
+            outside: 'Outside Edge',
+            plus: 'Plus',
+            postagestamp: 'Postage Stamp',
             smiley: 'Smiley Face',
-            martini: 'Martini Glass',
-            bowtie: 'Bow Tie'
+            windmill: 'Windmill',
+            x: 'X'
         };
 
-        // Pattern definitions - FIXED: coverall now creates proper unique arrays
+        // Pattern definitions - alphabetical by display name
         const patterns = {
-            normal: [[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.REQUIRED,P.REQUIRED,P.FREE,P.REQUIRED,P.REQUIRED],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY]],
             corners: [[P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.FREE,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED]],
-            outside: [[P.REQUIRED,P.REQUIRED,P.REQUIRED,P.REQUIRED,P.REQUIRED],[P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED],[P.REQUIRED,P.EMPTY,P.FREE,P.EMPTY,P.REQUIRED],[P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED],[P.REQUIRED,P.REQUIRED,P.REQUIRED,P.REQUIRED,P.REQUIRED]],
-            coverall: Array.from({length: 5}, () => Array(5).fill(P.REQUIRED)),
-            inner: [[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.EMPTY,P.REQUIRED,P.REQUIRED,P.REQUIRED,P.EMPTY],[P.EMPTY,P.REQUIRED,P.FREE,P.REQUIRED,P.EMPTY],[P.EMPTY,P.REQUIRED,P.REQUIRED,P.REQUIRED,P.EMPTY],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY]],
-            windmill: [[P.REQUIRED,P.REQUIRED,P.EMPTY,P.REQUIRED,P.REQUIRED],[P.REQUIRED,P.REQUIRED,P.EMPTY,P.REQUIRED,P.REQUIRED],[P.EMPTY,P.EMPTY,P.FREE,P.EMPTY,P.EMPTY],[P.REQUIRED,P.REQUIRED,P.EMPTY,P.REQUIRED,P.REQUIRED],[P.REQUIRED,P.REQUIRED,P.EMPTY,P.REQUIRED,P.REQUIRED]],
-            x: [[P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED],[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.EMPTY,P.EMPTY,P.FREE,P.EMPTY,P.EMPTY],[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED]],
-            plus: [[P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY,P.EMPTY],[P.REQUIRED,P.REQUIRED,P.FREE,P.REQUIRED,P.REQUIRED],[P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY,P.EMPTY]],
+            bigdiamond: [[P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY,P.EMPTY],[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.REQUIRED,P.EMPTY,P.FREE,P.EMPTY,P.REQUIRED],[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY,P.EMPTY]],
+            bowtie: [[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.REQUIRED,P.REQUIRED,P.EMPTY,P.REQUIRED,P.REQUIRED],[P.REQUIRED,P.REQUIRED,P.FREE,P.REQUIRED,P.REQUIRED],[P.REQUIRED,P.REQUIRED,P.EMPTY,P.REQUIRED,P.REQUIRED],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY]],
             checkerboard: [[P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED],[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.REQUIRED,P.EMPTY,P.FREE,P.EMPTY,P.REQUIRED],[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED]],
+            coverall: Array.from({length: 5}, () => Array(5).fill(P.REQUIRED)),
+            heart: [[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED],[P.REQUIRED,P.EMPTY,P.FREE,P.EMPTY,P.REQUIRED],[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY,P.EMPTY]],
+            inner: [[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.EMPTY,P.REQUIRED,P.REQUIRED,P.REQUIRED,P.EMPTY],[P.EMPTY,P.REQUIRED,P.FREE,P.REQUIRED,P.EMPTY],[P.EMPTY,P.REQUIRED,P.REQUIRED,P.REQUIRED,P.EMPTY],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY]],
+            insidecorners: [[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.EMPTY,P.EMPTY,P.FREE,P.EMPTY,P.EMPTY],[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY]],
+            kite: [[P.REQUIRED,P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY],[P.REQUIRED,P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.FREE,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED]],
+            normal: [[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.REQUIRED,P.REQUIRED,P.FREE,P.REQUIRED,P.REQUIRED],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY]],
+            outside: [[P.REQUIRED,P.REQUIRED,P.REQUIRED,P.REQUIRED,P.REQUIRED],[P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED],[P.REQUIRED,P.EMPTY,P.FREE,P.EMPTY,P.REQUIRED],[P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED],[P.REQUIRED,P.REQUIRED,P.REQUIRED,P.REQUIRED,P.REQUIRED]],
+            plus: [[P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY,P.EMPTY],[P.REQUIRED,P.REQUIRED,P.FREE,P.REQUIRED,P.REQUIRED],[P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY,P.EMPTY]],
+            postagestamp: [[P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED,P.REQUIRED],[P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED,P.REQUIRED],[P.EMPTY,P.EMPTY,P.FREE,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY]],
             smiley: [[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.EMPTY,P.EMPTY,P.FREE,P.EMPTY,P.EMPTY],[P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED],[P.EMPTY,P.REQUIRED,P.REQUIRED,P.REQUIRED,P.EMPTY]],
-            martini: [[P.REQUIRED,P.REQUIRED,P.REQUIRED,P.REQUIRED,P.REQUIRED],[P.EMPTY,P.REQUIRED,P.REQUIRED,P.REQUIRED,P.EMPTY],[P.EMPTY,P.EMPTY,P.FREE,P.EMPTY,P.EMPTY],[P.EMPTY,P.EMPTY,P.REQUIRED,P.EMPTY,P.EMPTY],[P.EMPTY,P.REQUIRED,P.REQUIRED,P.REQUIRED,P.EMPTY]],
-            bowtie: [[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY],[P.REQUIRED,P.REQUIRED,P.EMPTY,P.REQUIRED,P.REQUIRED],[P.REQUIRED,P.REQUIRED,P.FREE,P.REQUIRED,P.REQUIRED],[P.REQUIRED,P.REQUIRED,P.EMPTY,P.REQUIRED,P.REQUIRED],[P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY,P.EMPTY]]
+            windmill: [[P.REQUIRED,P.REQUIRED,P.EMPTY,P.REQUIRED,P.REQUIRED],[P.REQUIRED,P.REQUIRED,P.EMPTY,P.REQUIRED,P.REQUIRED],[P.EMPTY,P.EMPTY,P.FREE,P.EMPTY,P.EMPTY],[P.REQUIRED,P.REQUIRED,P.EMPTY,P.REQUIRED,P.REQUIRED],[P.REQUIRED,P.REQUIRED,P.EMPTY,P.REQUIRED,P.REQUIRED]],
+            x: [[P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED],[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.EMPTY,P.EMPTY,P.FREE,P.EMPTY,P.EMPTY],[P.EMPTY,P.REQUIRED,P.EMPTY,P.REQUIRED,P.EMPTY],[P.REQUIRED,P.EMPTY,P.EMPTY,P.EMPTY,P.REQUIRED]]
         };
 
         // Logo data structure
@@ -1926,9 +1975,9 @@
         
         function setupEventListeners() {
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && getEl('resetModal').classList.contains('open')) {
-                    closeResetModal();
-                }
+                if (e.key !== 'Escape') return;
+                if (getEl('resetModal').classList.contains('open')) closeResetModal();
+                if (getEl('clearModal').classList.contains('open')) closeClearModal();
             });
 
             // Card list delegation only
@@ -2331,7 +2380,7 @@
         function checkWinPattern(card, patternKey) {
             const marked = createMarkedGrid(card);
             
-            const matrixPatterns = ['windmill', 'smiley', 'martini', 'bowtie', 'coverall', 'inner', 'corners', 'checkerboard'];
+            const matrixPatterns = ['bigdiamond', 'bowtie', 'checkerboard', 'coverall', 'corners', 'heart', 'inner', 'insidecorners', 'kite', 'postagestamp', 'smiley', 'windmill'];
             if (matrixPatterns.includes(patternKey)) {
                 return matchesPatternMatrix(marked, patterns[patternKey]);
             }
@@ -2666,6 +2715,19 @@
             resetGameKeepSettings();
         }
 
+        function openClearModal() {
+            getEl('clearModal').classList.add('open');
+        }
+
+        function closeClearModal() {
+            getEl('clearModal').classList.remove('open');
+        }
+
+        function confirmClearAllData() {
+            closeClearModal();
+            clearAllData();
+        }
+
         // Wipes the game. Leaves every Settings-page value untouched.
         function resetGameKeepSettings() {
             if (gameState.isAutoCalling) toggleAutoCall();
@@ -2701,8 +2763,6 @@
         }
 
         function clearAllData() {
-            if (!confirm('Clear ALL data? This cannot be undone!')) return;
-            
             // Clear localStorage
             Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
 
