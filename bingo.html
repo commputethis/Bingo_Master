@@ -340,6 +340,31 @@
             background: var(--primary-color); 
             color: white; 
         }
+
+        /* Inline message bar */
+        .msg-bar {
+            display: none;
+            position: sticky;
+            top: 0;
+            z-index: 1500;
+            margin-bottom: 20px;
+            padding: 12px 16px;
+            border: 2px solid;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .msg-bar.visible { display: block; }
+
+        .msg-bar.info { background: #e3f2fd; border-color: var(--accent-blue); color: #0d47a1; }
+        .msg-bar.success { background: #e8f5e9; border-color: var(--accent-green); color: var(--accent-green-dark); }
+        .msg-bar.error { background: #ffebee; border-color: var(--accent-red); color: var(--accent-red-dark); }
+
+        body.dark-mode .msg-bar.info { background: #0f3460; border-color: var(--primary-light); color: #cfe3ff; }
+        body.dark-mode .msg-bar.success { background: #1b3a20; border-color: var(--accent-green); color: #b9f0bf; }
+        body.dark-mode .msg-bar.error { background: #3a1b1b; border-color: var(--accent-red); color: #ffc9c9; }
         
         .panel { 
             display: none; 
@@ -574,7 +599,7 @@
             /* Hide everything except cards */
             .tabs, .controls, button, .input-group, .card-count, h1, h2, .subtitle,
             .reprint-section, .pattern-selector, .pattern-info, .stats, #caller,
-            #verify, #player, #settings, #manage {
+            #verify, #player, #settings, #manage, .msg-bar {
                 display: none !important;
             }
 
@@ -1043,10 +1068,28 @@
         .modal-col.kept h4 { color: var(--accent-green); }
         .modal-note { margin-top: 16px; font-size: 0.85rem; color: #666; }
         body.dark-mode .modal-note { color: #aaa; }
-        .modal-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+        .modal-actions {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: auto auto auto;
+            gap: 8px;
+            justify-content: end;
+            align-items: start;
+        }
+
+        .modal-actions .export-status {
+            grid-column: 1 / 3;
+            grid-row: 2;
+            margin-top: 0;
+            font-size: 0.75rem;
+            line-height: 1.3;
+            min-width: 0;
+        }
 
         @media (max-width: 640px) {
             .modal-columns { grid-template-columns: 1fr; }
+            .modal-actions { grid-template-columns: 1fr; justify-content: stretch; }
+            .modal-actions .export-status { grid-column: 1; grid-row: auto; }
         }
 
         /* Utility Classes */
@@ -1100,6 +1143,8 @@
             <div class="tab" onclick="showPanel('settings', event)">Settings</div>
             <div class="tab" onclick="showPanel('manage', event)">Manage</div>
         </div>
+
+        <div class="msg-bar" id="msgBar" role="status" aria-live="polite"></div>
         
         <div id="generator" class="panel active">
             <div class="card-generator">
@@ -1443,8 +1488,6 @@
                 <button class="danger" onclick="confirmResetGame()">Reset Game</button>
                 <p class="export-status" id="resetExportStatus"></p>
             </div>
-
-            <p class="export-status" id="resetExportStatus"></p>
         </div>
     </div>
 
@@ -1483,8 +1526,6 @@
                 <button class="danger" onclick="confirmClearAllData()">Clear Everything</button>
                 <p class="export-status" id="clearExportStatus"></p>
             </div>
-
-            <p class="export-status" id="clearExportStatus"></p>
         </div>
     </div>
 
@@ -1534,6 +1575,7 @@
         let elements = {};
         let playerWindow = null;
         let exportStatusTimer = null;
+        let messageTimer = null;
 
         // Pattern names map - alphabetical by display name
         const patternNames = {
@@ -1603,6 +1645,32 @@
 
         let storageErrorShown = false;
 
+        // Inline messages
+        function showMessage(text, kind = 'info', sticky = false) {
+            const bar = getEl('msgBar');
+            if (!bar) return;
+
+            clearTimeout(messageTimer);
+            bar.textContent = text;
+            bar.className = `msg-bar visible ${kind}`;
+
+            if (sticky) return;
+            messageTimer = setTimeout(() => {
+                bar.className = 'msg-bar';
+                bar.textContent = '';
+                messageTimer = null;
+            }, 8000);
+        }
+
+        function clearMessage() {
+            const bar = getEl('msgBar');
+            if (!bar) return;
+            clearTimeout(messageTimer);
+            messageTimer = null;
+            bar.className = 'msg-bar';
+            bar.textContent = '';
+        }
+
         function formatBytes(n) {
             if (n < 1024) return `${n} B`;
             if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
@@ -1638,7 +1706,11 @@
         function handleStorageError(err) {
             if (!isQuotaError(err) || storageErrorShown) return;
             storageErrorShown = true;
-            alert('Browser storage is full, so changes are not being saved.\n\nExport All Data to make a backup, then remove a logo or clear old cards to free space.');
+            showMessage(
+                'Browser storage is full, so changes are not being saved. Export All Data to make a backup, then remove a logo or clear old cards to free space.',
+                'error',
+                true
+            );
         }
 
         // Card ID helpers
@@ -1701,16 +1773,17 @@
             if (!file) return;
 
             if (!file.type.startsWith('image/')) {
-                alert('Please choose an image file (PNG or JPG).');
+                showMessage('Please choose an image file (PNG or JPG).', 'error');
                 input.value = '';
                 return;
             }
 
             if (file.size > CONFIG.LOGO_MAX_INPUT_BYTES) {
-                alert(
-                    `That logo is ${formatBytes(file.size)}, over the ${formatBytes(CONFIG.LOGO_MAX_INPUT_BYTES)} limit.\n\n` +
-                    'Logos are stored in the browser, so oversized files can stop settings from saving.\n\n' +
-                    'Recommended: PNG with transparency or JPG, 200-400 px wide, under 500 KB each.'
+                showMessage(
+                    `That logo is ${formatBytes(file.size)}, over the ${formatBytes(CONFIG.LOGO_MAX_INPUT_BYTES)} limit. ` +
+                    'Logos are stored in the browser, so oversized files can stop settings from saving. ' +
+                    'Use a PNG or JPG, 200-400 px wide, under 500 KB.',
+                    'error'
                 );
                 input.value = '';
                 return;
@@ -1723,7 +1796,7 @@
                 updateStorageMeter();
 
                 if (storageUsedBytes() > CONFIG.STORAGE_BUDGET * 0.8) {
-                    alert('Browser storage is getting full. Remove a logo or clear old cards before saving.');
+                    showMessage('Browser storage is getting full. Remove a logo or clear old cards before saving.', 'error');
                 }
             };
             reader.readAsDataURL(file);
@@ -1835,10 +1908,10 @@
             reader.onload = (e) => {
                 try {
                     restoreFromImport(JSON.parse(e.target.result));
-                    alert('Data imported successfully! The page will now reload.');
+                    showMessage('Data imported successfully. Reloading…', 'success');
                     location.reload();
                 } catch (err) {
-                    alert('Error importing file: ' + err.message);
+                    showMessage('Error importing file: ' + err.message, 'error', true);
                     getEl('importFile').value = '';
                 }
             };
@@ -2107,9 +2180,9 @@
                 }));
                 localStorage.setItem(STORAGE_KEYS.LOGOS, JSON.stringify(logoData));
             } catch (err) {
-                alert(isQuotaError(err)
-                    ? 'Settings were NOT saved: browser storage is full.\n\nThe logos take up the most room. Remove one, use a smaller file, or export a backup and clear old data first.'
-                    : 'Settings were NOT saved: ' + err.message);
+                showMessage(isQuotaError(err)
+                    ? 'Settings were NOT saved: browser storage is full. The logos take up the most room — remove one, use a smaller file, or export a backup and clear old data first.'
+                    : 'Settings were NOT saved: ' + err.message, 'error', true);
                 updateStorageMeter();
                 return;
             }
@@ -2117,7 +2190,7 @@
             Object.assign(gameState, payload);
             updateDisplaySettings();
             updateStorageMeter();
-            alert('Settings saved!');
+            showMessage('Settings saved.', 'success');
         }
         
         function updateDisplaySettings() {
@@ -2256,12 +2329,12 @@
 
         function reprintSelected() {
             if (Object.keys(gameState.cards).length === 0) {
-                alert('No cards to print. Please generate cards first.');
+                showMessage('No cards to print. Generate cards first.', 'error');
                 return;
             }
 
             if (selectedCards.size === 0) {
-                alert('Please select at least one card to reprint');
+                showMessage('Select at least one card to reprint.', 'error');
                 return;
             }
             
@@ -2418,6 +2491,8 @@
         }
         
         function showPanel(panelId, event) {
+            clearMessage();
+
             if (panelId === 'player') {
                 openPlayerWindow();
                 return;
@@ -2439,17 +2514,17 @@
             const rounds = parseInt(getEl('roundCount').value, 10);
 
             if (!Number.isInteger(packets) || packets < 1) {
-                alert('Please enter a valid number of packets (minimum 1)');
+                showMessage('Enter a valid number of packets (minimum 1).', 'error');
                 return;
             }
 
             if (!Number.isInteger(rounds) || rounds < 1) {
-                alert('Please enter a valid number of rounds (minimum 1)');
+                showMessage('Enter a valid number of rounds (minimum 1).', 'error');
                 return;
             }
 
             if (rounds > CONFIG.MAX_ROUNDS) {
-                alert(`Maximum ${CONFIG.MAX_ROUNDS} rounds per packet`);
+                showMessage(`Maximum ${CONFIG.MAX_ROUNDS} rounds per packet.`, 'error');
                 return;
             }
 
@@ -2457,7 +2532,7 @@
             const existing = Object.keys(gameState.cards).length;
 
             if (existing + total > CONFIG.MAX_CARDS) {
-                alert(`That would exceed the ${CONFIG.MAX_CARDS} card limit (${existing} already generated).`);
+                showMessage(`That would exceed the ${CONFIG.MAX_CARDS} card limit (${existing} already generated).`, 'error');
                 return;
             }
 
@@ -2482,9 +2557,9 @@
             saveGameState();
             updateCardUI();
 
-            alert(rounds > 1
+            showMessage(rounds > 1
                 ? `Generated ${packets} packet(s) of ${rounds} cards. Click Print All Cards to print them.`
-                : `Generated ${packets} cards! Click Print All Cards to print them.`);
+                : `Generated ${packets} cards. Click Print All Cards to print them.`, 'success');
         }
         
         function createCard(cardId, round, packet) {
@@ -2555,7 +2630,7 @@
         
         function printCards() { 
             if (Object.keys(gameState.cards).length === 0) {
-                alert('No cards to print. Please generate cards first.');
+                showMessage('No cards to print. Generate cards first.', 'error');
                 return;
             }
             
@@ -2566,7 +2641,7 @@
 
         function callNextNumber() {
             if (gameState.availableNumbers.length === 0) { 
-                alert('All numbers called!'); 
+                showMessage('All numbers called.', 'info');
                 return; 
             }
             const idx = Math.floor(Math.random() * gameState.availableNumbers.length);
@@ -2971,6 +3046,7 @@
         function confirmResetGame() {
             closeResetModal();
             resetGameKeepSettings();
+            setExportStatus('Game reset. Settings and logos kept.');
         }
 
         function openClearModal() {
