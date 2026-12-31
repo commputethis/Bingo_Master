@@ -56,7 +56,7 @@ Cards are now generated as **packets** across **rounds**, and the old Card ID Pr
 
 - A packet is one card per round, all sharing a serial number. Packet 14, round 1 and packet 14, round 5 are the same player, so a packet can be handed out once and played across the whole event.
 - Set **Rounds** to 1 to generate a plain card set with no round number. Use this when you only need a batch of cards and the round doesn't matter — enter the stem, set 1 round, and generate.
-- At one round the round segment is dropped from the ID entirely, giving `STEM-001` rather than `STEM-R1-001`.
+- At one round the round segment is dropped from the ID entirely, giving `A-001` rather than `A1-001`.
 - The serial counter is shared across rounds and never reuses a number, so a cleared card's ID cannot collide with one already in a player's hands.
 - **Reprint Selected Cards** honors the selection, so a single round of a single packet can be reproduced on its own.
 
@@ -202,7 +202,7 @@ Saving used to fail silently when browser storage filled up. A failed save now s
 For best results across all displays, upload logos approximately:
 
 - Width: 200-400 pixels
-- Height: 100-200 pixels
+- Height: 100-160 pixels
 - Transparent background: Recommended for seamless integration
 
 This gives you flexibility while ensuring the logos look crisp when scaled down on cards and up in the player view.
@@ -348,7 +348,7 @@ Cards are a fixed size, so a ten-round packet prints as sheets of 4, 4 and 2, an
 - Cards are a fixed size and never shrink to fit. A long packet simply uses more sheets.
 - **Card stock** recommended for durability.
 - **Color printing** optional - works in grayscale.
-- Each card shows: Event Name, Sponsor, Card ID, and bingo grid.
+- Each card shows: Event Name, Sponsor, Card ID, logos if uploaded, and bingo grid.
 
 ## Winning Patterns
 
