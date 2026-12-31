@@ -1437,12 +1437,13 @@
 
             <p class="modal-note">Cards already printed and handed out will no longer verify after this. New serials continue from the last number used, so fresh cards never collide with those old IDs.</p>
 
-            <p class="export-status" id="resetExportStatus"></p>
             <div class="modal-actions">
                 <button class="secondary" onclick="exportData()">Export backup first</button>
                 <button class="secondary" onclick="closeResetModal()">Cancel</button>
                 <button class="danger" onclick="confirmResetGame()">Reset Game</button>
             </div>
+
+            <p class="export-status" id="resetExportStatus"></p>
         </div>
     </div>
 
@@ -1475,12 +1476,13 @@
 
             <p class="modal-note">Use <strong>Reset Game (Keep Settings)</strong> instead if you only want a fresh game and want to keep your event branding.</p>
 
-            <p class="export-status" id="clearExportStatus"></p>
             <div class="modal-actions">
                 <button class="secondary" onclick="exportData()">Export backup first</button>
                 <button class="secondary" onclick="closeClearModal()">Cancel</button>
                 <button class="danger" onclick="confirmClearAllData()">Clear Everything</button>
             </div>
+
+            <p class="export-status" id="clearExportStatus"></p>
         </div>
     </div>
 
@@ -1755,6 +1757,8 @@
 
         // Export/Import functions
         function setExportStatus(text) {
+            clearTimeout(exportStatusTimer);
+
             const ids = ['manageExportStatus', 'resetExportStatus', 'clearExportStatus'];
             ids.forEach(id => {
                 const el = getEl(id);
@@ -1769,7 +1773,6 @@
             if (!target) return;
             target.textContent = text;
 
-            clearTimeout(exportStatusTimer);
             exportStatusTimer = setTimeout(() => { target.textContent = ''; }, 8000);
         }
 
@@ -2187,13 +2190,12 @@
         
         // Renders cards into the container for printing. Multi-round sets are
         // grouped one packet per page; single-round sets keep the 4-up layout.
-        function renderCardsForPrint() {
+        function renderCardsForPrint(cards = Object.values(gameState.cards)) {
             const container = getEl('cardsContainer');
             container.innerHTML = '';
 
             const CARDS_PER_SHEET = 4;
             const rounds = Number(gameState.rounds) || 1;
-            const cards = Object.values(gameState.cards);
             const layout = document.createElement('div');
             layout.className = 'packet-layout';
 
@@ -2263,7 +2265,7 @@
             
             const container = getEl('cardsContainer');
             const cards = [...selectedCards].map(id => gameState.cards[id]).filter(Boolean);
-            renderCardsForPrint(container, cards);
+            renderCardsForPrint(cards);
             
             clearCardSelection();
             
@@ -2271,7 +2273,6 @@
                 window.print();
                 setTimeout(() => {
                     container.innerHTML = '';
-                    container.classList.remove('packet-layout');
                     Object.values(gameState.cards).forEach(card => container.appendChild(renderCard(card)));
                 }, 1000);
             }, CONFIG.PRINT_DELAY);
@@ -2556,8 +2557,7 @@
                 return;
             }
             
-            const container = getEl('cardsContainer');
-            renderCardsForPrint(container, Object.values(gameState.cards));
+            renderCardsForPrint();
             
             setTimeout(() => window.print(), CONFIG.PRINT_DELAY);
         }

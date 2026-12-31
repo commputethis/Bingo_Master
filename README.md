@@ -54,6 +54,7 @@ Cards are now generated as **packets** across **rounds**, and the old Card ID Pr
 - Set **Rounds** to 1 to generate a plain card set with no round number. Use this when you only need a batch of cards and the round doesn't matter — enter the stem, set 1 round, and generate.
 - At one round the round segment is dropped from the ID entirely, giving `STEM-001` rather than `STEM-R1-001`.
 - The serial counter is shared across rounds and never reuses a number, so a cleared card's ID cannot collide with one already in a player's hands.
+- **Reprint Selected Cards** honors the selection, so a single round of a single packet can be reproduced on its own.
 
 ### Printing is fixed-size, four cards per sheet
 
@@ -79,7 +80,7 @@ Both destructive actions in the Danger Zone now open a styled dialog instead of 
 
 ### Export confirmation no longer covers the save dialog
 
-Exporting used to raise an alert that sat on top of the browser's save-location prompt. The confirmation is now inline text under the button you clicked and clears itself after a few seconds.
+Exporting used to raise an alert that sat on top of the browser's save-location prompt. The confirmation is now a line of text under the button you clicked, and it clears itself after a few seconds.
 
 ### Reset Game (Keep Settings)
 
@@ -225,7 +226,7 @@ Your data is stored in your browser's local storage just like the downloaded ver
 2. **Configure Settings** (Settings tab):
    - Enter your **Event Name**
    - Enter **Sponsor Name** (appears on cards)
-   - Set the **Card ID Stem** (e.g., "A-", "GAME-")
+   - Set the **Card ID Stem** (e.g., "A", "GAME")
    - Upload **logos** (optional - left and right sides)
    - Adjust **Auto-Call Interval** if needed
    - Configure **Audio** settings
@@ -299,7 +300,7 @@ A packet is one card per round of the event, and every card in it shares a seria
 
 | Setting | What it does |
 | --- | --- |
-| Card ID Stem | Front text on every ID, such as `R-` |
+| Card ID Stem | Front text on every ID, such as `R` |
 | Packets | One serial per player |
 | Rounds | Rounds covered by each packet |
 
