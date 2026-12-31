@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <!--  BINGO Master - BINGO Caller Program
+    SPDX-License-Identifier: AGPL-3.0-or-later
     Copyright (C) 2026  David Prows
     This program is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
+    it under the terms of the GNU Affero General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
     (at your option) any later version.
 
     This program is distributed in the hope that it will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+    GNU Affero General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
+    You should have received a copy of the GNU Affero General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.-->
 <html lang="en">
 <head>
@@ -599,7 +600,7 @@
             /* Hide everything except cards */
             .tabs, .controls, button, .input-group, .card-count, h1, h2, .subtitle,
             .reprint-section, .pattern-selector, .pattern-info, .stats, #caller,
-            #verify, #player, #settings, #manage, .msg-bar {
+            #verify, #player, #settings, #manage, .msg-bar, .app-footer {
                 display: none !important;
             }
 
@@ -1027,6 +1028,27 @@
             margin-top: 8px;
         }
 
+        /* Footer */
+        .app-footer {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px 32px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .app-footer a {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .app-footer a:hover { text-decoration: underline; }
+
+        body.dark-mode .app-footer { color: #aaa; }
+        body.dark-mode .app-footer a { color: var(--primary-light); }
+
         /* Confirmation modals */
         .modal-overlay {
             display: none;
@@ -1449,6 +1471,12 @@
             </div>
         </div>
     </div>
+
+    <footer class="app-footer">
+        <a href="https://github.com/commputethis/Bingo_Master" target="_blank" rel="noopener">Source code</a>
+        &nbsp;·&nbsp;
+        <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">AGPL-3.0-or-later</a>
+    </footer>
 
     <div class="modal-overlay" id="resetModal" onclick="if (event.target === this) closeResetModal()">
         <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">

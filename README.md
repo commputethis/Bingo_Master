@@ -46,6 +46,10 @@ Bingo Master is a fully-featured bingo management system designed for charity ev
 
 ## Recent Changes
 
+### Pop-ups replaced with inline messages
+
+Every remaining browser alert is gone. Storage failures, failed saves, rejected logos, import errors, generation limits, print warnings and the "all numbers called" notice now appear in a bar under the tabs, which stays in view as you scroll. Errors persist until replaced; other messages clear after eight seconds or when you change tabs. Two native `confirm()` prompts remain, for Import and Reset Called Numbers.
+
 ### Card packets replace the freeform card prefix
 
 Cards are now generated as **packets** across **rounds**, and the old Card ID Prefix field is a **Card ID Stem**.
@@ -105,7 +109,7 @@ Clearing the Event Name or Sponsor Name field and saving used to restore the def
 
 ### Failed saves are reported
 
-Saving used to fail silently when browser storage filled up. A failed save now shows a message explaining the cause. The Settings tab also displays current storage usage and turns red past 80%, and logo uploads are checked against the recommended file size before being accepted.
+Saving used to fail silently when browser storage filled up. A failed save now shows an inline message explaining the cause. The Settings tab also displays current storage usage and turns red past 80%, and logo uploads are checked against the recommended file size before being accepted.
 
 ## Features
 
@@ -117,6 +121,7 @@ Saving used to fail silently when browser storage filled up. A failed save now s
 - **Reprint specific cards** as needed, including a single round of a packet
 - **Track card inventory** with generated count display
 - **Export/Import** - Transfer cards and settings between computers
+- **Limits**: 20 rounds per packet, 5000 cards per session
 
 ### Game Play Modes
 
@@ -172,8 +177,8 @@ Saving used to fail silently when browser storage filled up. A failed save now s
 
 | Location | Max Width | Max Height | Notes |
 | --- | --- | --- | --- |
-| Bingo Cards | 120px per logo | 60px | Positioned left/right above card grid |
-| Player View Window | 200px per logo | 80px | Larger display for projection |
+| Bingo Cards | 80px per logo | 40px | Positioned left/right above card grid |
+| Player View Window | 400px per logo | 160px | Larger display for projection |
 | Settings Preview | 150px | 100px | Thumbnail preview in settings panel |
 
 ### Recommended Upload Specs
@@ -304,7 +309,7 @@ A packet is one card per round of the event, and every card in it shares a seria
 | Packets | One serial per player |
 | Rounds | Rounds covered by each packet |
 
-IDs read `STEM-R3-014` — packet 14, round 3. At 1 round the segment is dropped, giving `STEM-014`, for when the round doesn't matter.
+IDs read `A3-014` — stem `A`, packet 14, round 3. At 1 round the round segment is dropped, giving `A-014`, for when the round doesn't matter.
 
 Cards are a fixed size, so a ten-round packet prints as sheets of 4, 4 and 2, and only the first sheet is headed. Select individual cards in the reprint list to reproduce a single round.
 
@@ -458,7 +463,7 @@ View the source code or contribute on GitHub:
 
 ## License
 
-AGPL-3.0 — See [LICENSE](https://github.com/commputethis/Bingo_Master/blob/main/LICENSE) for details.
+AGPL-3.0-or-later — See [LICENSE](https://github.com/commputethis/Bingo_Master/blob/main/LICENSE) for details.
 
 Copyright (c) 2026 David Prows
 
