@@ -424,6 +424,10 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.15);
             width: 340px;
         }
+
+        .card-meta {
+            display: none !important;
+        }
         
         .card-header { 
             text-align: center; 
@@ -434,6 +438,15 @@
             font-size: 12px; 
             color: #666; 
             margin-bottom: 3px; 
+        }
+
+        .card-meta {
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
         }
         
         .card-event-name { 
@@ -496,6 +509,17 @@
             justify-content: center; 
             margin-top: 30px; 
         }
+
+        .packet-head {
+            flex: 1 0 100%;
+            text-align: left;
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding: 8px 0 4px;
+            margin-top: 10px;
+        }
         
         .card-count { 
             text-align: center; 
@@ -522,119 +546,188 @@
             border-color: var(--accent-blue);
         }
         
-        /* Print Styles - 4 cards per page (2 columns x 2 rows) - LARGER CARDS */
+        /* Print Styles */
         @media print {
             body.dark-mode,
             body.light-mode {
                 background: white !important;
                 color: black !important;
             }
-            
-            @page { 
-                margin: 0.5cm; 
-                size: portrait; 
+
+            @page {
+                margin: 0.5cm;
+                size: letter portrait;
             }
-            
-            body { 
-                background: white; 
-                margin: 0; 
-                padding: 0; 
+
+            body {
+                background: white;
+                margin: 0;
+                padding: 0;
             }
-            
-            .container { 
-                max-width: 100%; 
-                padding: 0; 
-                margin: 0; 
+
+            .container {
+                max-width: 100%;
+                padding: 0;
+                margin: 0;
             }
-            
+
             /* Hide everything except cards */
-            .tabs, .controls, button, .input-group, .card-count, h1, h2, .subtitle, 
-            .reprint-section, .pattern-selector, .pattern-info, .stats, #caller, 
-            #verify, #player, #settings, #manage { 
-                display: none !important; 
+            .tabs, .controls, button, .input-group, .card-count, h1, h2, .subtitle,
+            .reprint-section, .pattern-selector, .pattern-info, .stats, #caller,
+            #verify, #player, #settings, #manage {
+                display: none !important;
             }
-            
-            /* Only show generator panel with cards */
-            #generator { 
-                display: block !important; 
-                box-shadow: none; 
-                padding: 0; 
-                margin: 0; 
+
+            /* Generator chrome, including the hint line above the cards */
+            #generator p,
+            .card-generator > p {
+                display: none !important;
+            }
+
+            #generator {
+                display: block !important;
+                box-shadow: none;
+                padding: 0;
+                margin: 0;
                 background: white;
             }
-            
+
             .panel.active { display: none !important; }
             #generator.panel.active { display: block !important; }
-            
-            /* Card container - 2 columns, tight spacing */
-            .cards-container { 
-                display: grid !important; 
-                grid-template-columns: 1fr 1fr !important; 
-                gap: 15px !important;
+
+            /* Flat layout (single round): fixed size, four cards per sheet */
+            .cards-container {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 12px !important;
                 justify-items: center;
                 align-items: start;
                 padding: 0;
                 margin: 0;
                 width: 100%;
             }
-            
-            /* Fixed size cards - same size regardless of count */
-            .bingo-card { 
-                page-break-inside: avoid; 
+
+            .cards-container:has(.packet-layout) {
+                display: block !important;
+            }
+
+            .bingo-card {
+                page-break-inside: avoid;
+                break-inside: avoid;
                 margin: 0 !important;
-                width: 380px !important;
-                padding: 10px !important;
+                width: 340px !important;
+                padding: 8px !important;
                 border: 2px solid var(--primary-color) !important;
+                border-radius: 10px !important;
                 transform: none !important;
                 box-shadow: none !important;
             }
-            
-            /* Larger grid for bigger cards */
-            .bingo-grid { 
-                grid-template-columns: repeat(5, 68px) !important; 
-                gap: 6px !important; 
-                margin-top: 8px !important;
+
+            .bingo-grid {
+                grid-template-columns: repeat(5, 60px) !important;
+                gap: 5px !important;
+                margin-top: 6px !important;
             }
-            
+
             .bingo-header {
-                width: 68px !important;
-                font-size: 32px !important;
+                width: 60px !important;
+                font-size: 28px !important;
                 color: var(--primary-color) !important;
-                padding-bottom: 8px !important;
+                padding-bottom: 6px !important;
             }
-            
-            .bingo-cell { 
-                width: 68px !important; 
-                height: 68px !important; 
-                font-size: 24px !important;
+
+            .bingo-cell {
+                width: 60px !important;
+                height: 60px !important;
+                font-size: 22px !important;
                 border: 2px solid var(--primary-color) !important;
                 background: white !important;
                 color: var(--primary-color) !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            
-            .bingo-cell.free { 
-                background: white !important; 
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
+
+            .bingo-cell.free {
+                font-size: 5mm !important;
+                line-height: 1 !important;
+                letter-spacing: 0 !important;
+                white-space: nowrap;
             }
-            
-            .card-event-name { 
-                font-size: 14px !important; 
-                font-weight: bold; 
-                color: var(--primary-color) !important; 
+
+            .packet-page .bingo-cell.free {
+                font-size: 5mm !important;
             }
-            
-            .card-sponsor-name { 
-                font-size: 12px !important; 
-                color: #666 !important; 
+
+            .card-event-name { font-size: 13px !important; font-weight: bold; color: var(--primary-color) !important; }
+            .card-sponsor-name { font-size: 11px !important; color: #666 !important; }
+            .card-id { font-size: 11px !important; color: #666 !important; }
+
+            /* Packet layout: fixed size cards, four per sheet, packets flow across sheets */
+            .packet-layout { display: block !important; }
+
+            .packet-page {
+                page-break-after: always;
+                break-after: page;
+                page-break-inside: avoid;
+                break-inside: avoid;
             }
-            
-            .card-id { 
-                font-size: 11px !important; 
-                color: #666 !important; 
+
+            .packet-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
             }
+
+            .packet-head {
+                display: flex;
+                align-items: center;
+                height: 8mm;
+                margin-bottom: 4mm;
+                font-size: 9pt;
+                font-weight: bold;
+                color: var(--primary-color) !important;
+                border-bottom: 0.5mm solid var(--primary-color);
+            }
+
+            .packet-body {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 12px !important;
+                justify-items: center;
+                align-items: start;
+            }
+
+            .packet-page .bingo-card {
+                width: 340px !important;
+                height: auto !important;
+                padding: 8px !important;
+                border: 2px solid var(--primary-color) !important;
+                border-radius: 10px !important;
+            }
+
+            .packet-page .bingo-grid {
+                display: grid !important;
+                grid-template-columns: repeat(5, 60px) !important;
+                gap: 5px !important;
+                margin-top: 6px !important;
+            }
+
+            .packet-page .bingo-header {
+                width: 60px !important;
+                font-size: 28px !important;
+                padding-bottom: 6px !important;
+            }
+
+            .packet-page .bingo-cell {
+                width: 60px !important;
+                height: 60px !important;
+                font-size: 22px !important;
+                border: 2px solid var(--primary-color) !important;
+                border-radius: 6px !important;
+            }
+
+            .packet-page .card-id { font-size: 11px !important; }
+            .packet-page .card-event-name { font-size: 13px !important; }
+            .packet-page .card-sponsor-name { font-size: 11px !important; }
         }
         
         /* Caller Display Styles */
@@ -901,6 +994,14 @@
             color: var(--accent-red);
         }
 
+        .export-status {
+            font-size: 0.8rem;
+            color: var(--accent-green);
+            font-weight: 600;
+            min-height: 1.2em;
+            margin-top: 8px;
+        }
+
         /* Confirmation modals */
         .modal-overlay {
             display: none;
@@ -1005,15 +1106,25 @@
                 <h2>Generate Bingo Cards</h2>
                 
                 <div class="card-count" id="cardCountDisplay">
-                    Cards Generated: <strong>0</strong>
+                    Cards Generated: <strong>0</strong> · Packets: <strong>0</strong>
                 </div>
                 
                 <div class="input-group">
-                    <label>Number of Cards to Generate:</label>
-                    <input type="number" id="cardCount" min="1" max="5000" value="10">
+                    <label>Number of Packets:</label>
+                    <input type="number" id="packetCount" min="1" max="5000" value="10">
                 </div>
-                <button onclick="generateCards()">Generate Cards</button>
-                <button class="secondary" onclick="printCards()">Print All Cards (4 per page)</button>
+
+                <div class="input-group">
+                    <label>Rounds per Packet:</label>
+                    <input type="number" id="roundCount" min="1" max="20" value="1">
+                </div>
+
+                <p class="text-muted text-small mb-15">
+                    One packet is one card per round, all sharing a serial. Set rounds to 1 for plain cards.
+                </p>
+
+                <button onclick="generatePackets()">Generate Cards</button>
+                <button class="secondary" onclick="printCards()">Print All Cards</button>
                 
                 <div id="cardsContainer" class="cards-container"></div>
                 
@@ -1159,9 +1270,12 @@
                         </p>
                         
                         <div class="input-group">
-                            <label>Card ID Prefix:</label>
-                            <input type="text" id="cardPrefixInput" value="A-" placeholder="e.g., GAME-" maxlength="10">
+                            <label>Card ID Stem:</label>
+                            <input type="text" id="cardPrefixInput" value="A" placeholder="e.g., R" maxlength="10">
                         </div>
+                        <p class="text-muted text-small text-center mt-20">
+                            IDs are built from this stem. With one round they read A-001; with several they read A1-001, A2-001, and so on.
+                        </p>
                     </div>
                     
                     <div class="settings-column">
@@ -1269,6 +1383,7 @@
                 <p class="text-muted mb-15">Export to backup or transfer to another computer</p>
                 
                 <button onclick="exportData()" style="margin: 10px;">📥 Export All Data</button>
+                <p class="export-status" id="manageExportStatus"></p>
                 
                 <div class="manage-section">
                     <p class="mb-15">Import from another computer:</p>
@@ -1311,7 +1426,7 @@
                     <h4>Will be kept</h4>
                     <ul>
                         <li>Event name and sponsor name</li>
-                        <li>Card ID prefix</li>
+                        <li>Card ID stem</li>
                         <li>All four event logos</li>
                         <li>Auto-call interval</li>
                         <li>Audio toggle, voice and speak-manual setting</li>
@@ -1320,8 +1435,9 @@
                 </div>
             </div>
 
-            <p class="modal-note">Cards already printed and handed out will no longer verify after this. New card IDs continue from the last number used, so fresh cards never collide with those old IDs.</p>
+            <p class="modal-note">Cards already printed and handed out will no longer verify after this. New serials continue from the last number used, so fresh cards never collide with those old IDs.</p>
 
+            <p class="export-status" id="resetExportStatus"></p>
             <div class="modal-actions">
                 <button class="secondary" onclick="exportData()">Export backup first</button>
                 <button class="secondary" onclick="closeResetModal()">Cancel</button>
@@ -1341,12 +1457,12 @@
                     <ul>
                         <li>All generated cards</li>
                         <li>All called numbers and board progress</li>
-                        <li>Event name, sponsor name and card ID prefix</li>
+                        <li>Event name, sponsor name and card ID stem</li>
                         <li>All four event logos</li>
                         <li>Auto-call interval and audio settings</li>
                         <li>Winning pattern and calling mode</li>
                         <li>Dark / light mode preference</li>
-                        <li>Card numbering counter</li>
+                        <li>Packet serial counter</li>
                     </ul>
                 </div>
                 <div class="modal-col kept">
@@ -1359,6 +1475,7 @@
 
             <p class="modal-note">Use <strong>Reset Game (Keep Settings)</strong> instead if you only want a fresh game and want to keep your event branding.</p>
 
+            <p class="export-status" id="clearExportStatus"></p>
             <div class="modal-actions">
                 <button class="secondary" onclick="exportData()">Export backup first</button>
                 <button class="secondary" onclick="closeClearModal()">Cancel</button>
@@ -1373,6 +1490,7 @@
             BINGO_SIZE: 5,
             MAX_NUMBER: 75,
             MAX_CARDS: 5000,
+            MAX_ROUNDS: 20,
             DEFAULT_AUTO_CALL_SECONDS: 5,
             ANIMATION_DURATION: 200,
             PRINT_DELAY: 500,
@@ -1402,7 +1520,8 @@
             currentPattern: 'normal',
             eventName: 'Charity Bingo Night',
             sponsorName: 'Sponsored by Local Business',
-            cardPrefix: 'A-',
+            cardPrefix: 'A',
+            rounds: 1,
             nextCardNumber: 1,
             autoCallSeconds: CONFIG.DEFAULT_AUTO_CALL_SECONDS
         };
@@ -1410,6 +1529,7 @@
         let selectedCards = new Set();
         let elements = {};
         let playerWindow = null;
+        let exportStatusTimer = null;
 
         // Pattern names map - alphabetical by display name
         const patternNames = {
@@ -1517,6 +1637,39 @@
             alert('Browser storage is full, so changes are not being saved.\n\nExport All Data to make a backup, then remove a logo or clear old cards to free space.');
         }
 
+        // Card ID helpers
+        function cardStem() {
+            const cleaned = (gameState.cardPrefix || '').replace(/[^A-Za-z0-9]+$/, '');
+            return cleaned || 'A';
+        }
+
+        function serialFromId(id) {
+            const str = String(id);
+            const idx = str.lastIndexOf('-');
+            if (idx === -1) return 0;
+            return parseInt(str.slice(idx + 1), 10) || 0;
+        }
+
+        function roundFromId(id) {
+            const m = /^[A-Za-z0-9]+?(\d+)-/.exec(String(id));
+            return m ? parseInt(m[1], 10) : 1;
+        }
+
+        function buildCardId(round, serial, rounds) {
+            const padded = String(serial).padStart(3, '0');
+            return rounds > 1 ? `${cardStem()}${round}-${padded}` : `${cardStem()}-${padded}`;
+        }
+
+        // Next unused serial. Max of the stored counter and the highest serial
+        // actually present, so imported or hand-edited state can't collide.
+        function getNextSerial() {
+            const maxSerial = Object.keys(gameState.cards).reduce(
+                (max, id) => Math.max(max, serialFromId(id)), 0
+            );
+            const stored = Number.isFinite(gameState.nextCardNumber) ? gameState.nextCardNumber : 1;
+            return Math.max(maxSerial + 1, stored, 1);
+        }
+
         // Dark mode functions
         function toggleDarkMode() {
             const isDark = document.body.classList.toggle('dark-mode');
@@ -1601,10 +1754,29 @@
         }
 
         // Export/Import functions
+        function setExportStatus(text) {
+            const ids = ['manageExportStatus', 'resetExportStatus', 'clearExportStatus'];
+            ids.forEach(id => {
+                const el = getEl(id);
+                if (el) el.textContent = '';
+            });
+
+            let targetId = 'manageExportStatus';
+            if (getEl('clearModal').classList.contains('open')) targetId = 'clearExportStatus';
+            else if (getEl('resetModal').classList.contains('open')) targetId = 'resetExportStatus';
+
+            const target = getEl(targetId);
+            if (!target) return;
+            target.textContent = text;
+
+            clearTimeout(exportStatusTimer);
+            exportStatusTimer = setTimeout(() => { target.textContent = ''; }, 8000);
+        }
+
         function exportData() {
             const data = collectExportData();
             downloadJson(data, `bingo-master-backup-${new Date().toISOString().split('T')[0]}.json`);
-            alert('Data exported! The file has been downloaded to your computer.');
+            setExportStatus('Backup saved. Choose a location if your browser asks.');
         }
 
         function collectExportData() {
@@ -1613,6 +1785,7 @@
                     calledNumbers: gameState.calledNumbers,
                     cards: gameState.cards,
                     currentPattern: gameState.currentPattern,
+                    rounds: gameState.rounds,
                     nextCardNumber: gameState.nextCardNumber
                 },
                 settings: {
@@ -1628,7 +1801,7 @@
                 logos: logoData,
                 darkMode: document.body.classList.contains('dark-mode'),
                 exportDate: new Date().toISOString(),
-                version: '1.0'
+                version: '2.0'
             };
         }
 
@@ -1641,6 +1814,7 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(link.href), 5000);
         }
 
         function importData() {
@@ -1675,10 +1849,11 @@
                 calledNumbers: data.gameState.calledNumbers || [],
                 cards: data.gameState.cards || {},
                 currentPattern: data.gameState.currentPattern || 'normal',
+                rounds: data.gameState.rounds || 1,
                 nextCardNumber: data.gameState.nextCardNumber || 1,
                 eventName: data.settings.eventName ?? 'Charity Bingo Night',
                 sponsorName: data.settings.sponsorName ?? 'Sponsored by Local Business',
-                cardPrefix: data.settings.cardPrefix || 'A-',
+                cardPrefix: data.settings.cardPrefix || 'A',
                 autoCallSeconds: data.settings.autoCallSeconds || CONFIG.DEFAULT_AUTO_CALL_SECONDS,
             });
             
@@ -1868,6 +2043,7 @@
             updateStats();
             updateCardUI();
             updateStorageMeter();
+            getEl('roundCount').value = gameState.rounds;
         }
 
         function loadAllData() {
@@ -1883,6 +2059,7 @@
                     calledNumbers: parsed.calledNumbers || [],
                     cards: parsed.cards || {},
                     currentPattern: parsed.currentPattern || 'normal',
+                    rounds: parsed.rounds || 1,
                     nextCardNumber: parsed.nextCardNumber || 1
                 });
             }
@@ -1897,7 +2074,7 @@
                 Object.assign(gameState, {
                     eventName: settings.eventName ?? 'Charity Bingo Night',
                     sponsorName: settings.sponsorName ?? 'Sponsored by Local Business',
-                    cardPrefix: settings.cardPrefix || 'A-',
+                    cardPrefix: settings.cardPrefix || 'A',
                     autoCallSeconds: settings.autoCallSeconds || CONFIG.DEFAULT_AUTO_CALL_SECONDS
                 });
             }
@@ -1912,7 +2089,7 @@
             const payload = {
                 eventName: getEl('eventNameInput').value.trim(),
                 sponsorName: getEl('sponsorNameInput').value.trim(),
-                cardPrefix: getEl('cardPrefixInput').value || 'A-',
+                cardPrefix: getEl('cardPrefixInput').value || 'A',
                 autoCallSeconds: parseInt(getEl('autoCallInterval').value) || CONFIG.DEFAULT_AUTO_CALL_SECONDS
             };
 
@@ -1949,8 +2126,10 @@
         }
         
         function updateCardCount() {
-            const count = Object.keys(gameState.cards).length;
-            getEl('cardCountDisplay').innerHTML = `Cards Generated: <strong>${count}</strong>`;
+            const cards = Object.values(gameState.cards);
+            const packets = new Set(cards.map(c => c.packet)).size;
+            getEl('cardCountDisplay').innerHTML =
+                `Cards Generated: <strong>${cards.length}</strong> · Packets: <strong>${packets}</strong>`;
         }
         
         function updateCardList() {
@@ -1962,11 +2141,9 @@
                 return;
             }
             
-            const sortedCards = cardIds.sort((a, b) => {
-                const numA = parseInt(a.replace(gameState.cardPrefix, '')) || 0;
-                const numB = parseInt(b.replace(gameState.cardPrefix, '')) || 0;
-                return numA - numB;
-            });
+            const sortedCards = cardIds.sort((a, b) =>
+                (roundFromId(a) - roundFromId(b)) || (serialFromId(a) - serialFromId(b))
+            );
             
             list.innerHTML = sortedCards.map(cardId => 
                 `<div class="card-list-item" data-card-id="${cardId}">${cardId}</div>`
@@ -2008,6 +2185,71 @@
             document.querySelectorAll('.card-list-item').forEach(item => item.classList.remove('selected'));
         }
         
+        // Renders cards into the container for printing. Multi-round sets are
+        // grouped one packet per page; single-round sets keep the 4-up layout.
+        function renderCardsForPrint() {
+            const container = getEl('cardsContainer');
+            container.innerHTML = '';
+
+            const CARDS_PER_SHEET = 4;
+            const rounds = Number(gameState.rounds) || 1;
+            const cards = Object.values(gameState.cards);
+            const layout = document.createElement('div');
+            layout.className = 'packet-layout';
+
+            const buildSheet = (sheetCards, headText) => {
+                const page = document.createElement('section');
+                page.className = 'packet-page';
+
+                if (headText) {
+                    const head = document.createElement('div');
+                    head.className = 'packet-head';
+                    head.textContent = headText;
+                    page.appendChild(head);
+                }
+
+                const body = document.createElement('div');
+                body.className = 'packet-body';
+                sheetCards.forEach(card => body.appendChild(renderCard(card)));
+                page.appendChild(body);
+                return page;
+            };
+
+            const cutSheets = (list) => {
+                const out = [];
+                for (let i = 0; i < list.length; i += CARDS_PER_SHEET) {
+                    out.push(list.slice(i, i + CARDS_PER_SHEET));
+                }
+                return out;
+            };
+
+            // Single round: plain flat set, no round number, no packet headers
+            if (rounds <= 1) {
+                cards.sort((a, b) => serialFromId(a.id) - serialFromId(b.id));
+                cutSheets(cards).forEach(group => layout.appendChild(buildSheet(group, null)));
+                container.appendChild(layout);
+                return;
+            }
+
+            const byPacket = new Map();
+            cards.forEach(card => {
+                const key = card.packet ?? 0;
+                if (!byPacket.has(key)) byPacket.set(key, []);
+                byPacket.get(key).push(card);
+            });
+
+            [...byPacket.keys()].sort((a, b) => a - b).forEach(packet => {
+                const sorted = byPacket.get(packet).sort((a, b) => (a.round ?? 0) - (b.round ?? 0));
+                const headText = `Packet ${String(packet).padStart(3, '0')} · ${rounds} rounds`;
+
+                cutSheets(sorted).forEach((group, index) => {
+                    layout.appendChild(buildSheet(group, index === 0 ? headText : null));
+                });
+            });
+
+            container.appendChild(layout);
+        }
+
         function reprintSelected() {
             if (Object.keys(gameState.cards).length === 0) {
                 alert('No cards to print. Please generate cards first.');
@@ -2020,12 +2262,8 @@
             }
             
             const container = getEl('cardsContainer');
-            container.innerHTML = '';
-            
-            selectedCards.forEach(cardId => {
-                const card = gameState.cards[cardId];
-                if (card) container.appendChild(renderCard(card));
-            });
+            const cards = [...selectedCards].map(id => gameState.cards[id]).filter(Boolean);
+            renderCardsForPrint(container, cards);
             
             clearCardSelection();
             
@@ -2033,6 +2271,7 @@
                 window.print();
                 setTimeout(() => {
                     container.innerHTML = '';
+                    container.classList.remove('packet-layout');
                     Object.values(gameState.cards).forEach(card => container.appendChild(renderCard(card)));
                 }, 1000);
             }, CONFIG.PRINT_DELAY);
@@ -2044,6 +2283,7 @@
                     calledNumbers: gameState.calledNumbers, 
                     cards: gameState.cards,
                     currentPattern: gameState.currentPattern,
+                    rounds: gameState.rounds,
                     nextCardNumber: gameState.nextCardNumber
                 }));
             } catch (err) {
@@ -2191,40 +2431,64 @@
             }
         }
         
-        function generateCards() {
-            const input = getEl('cardCount');
-            const count = parseInt(input.value);
-            
-            if (isNaN(count) || count < 1) {
-                alert('Please enter a valid number of cards (minimum 1)');
+        function generatePackets() {
+            const packets = parseInt(getEl('packetCount').value, 10);
+            const rounds = parseInt(getEl('roundCount').value, 10);
+
+            if (!Number.isInteger(packets) || packets < 1) {
+                alert('Please enter a valid number of packets (minimum 1)');
                 return;
             }
-            
-            if (count > CONFIG.MAX_CARDS) {
-                alert(`Maximum ${CONFIG.MAX_CARDS} cards allowed`);
+
+            if (!Number.isInteger(rounds) || rounds < 1) {
+                alert('Please enter a valid number of rounds (minimum 1)');
                 return;
             }
-            
+
+            if (rounds > CONFIG.MAX_ROUNDS) {
+                alert(`Maximum ${CONFIG.MAX_ROUNDS} rounds per packet`);
+                return;
+            }
+
+            const total = packets * rounds;
+            const existing = Object.keys(gameState.cards).length;
+
+            if (existing + total > CONFIG.MAX_CARDS) {
+                alert(`That would exceed the ${CONFIG.MAX_CARDS} card limit (${existing} already generated).`);
+                return;
+            }
+
+            gameState.rounds = rounds;
+
             const container = getEl('cardsContainer');
             container.innerHTML = '';
-            let cardNum = getNextCardNumber();
-            
-            for (let i = 1; i <= count; i++, cardNum++) {
-                const cardId = `${gameState.cardPrefix}${String(cardNum).padStart(3, '0')}`;
-                const card = createCard(cardId);
-                gameState.cards[cardId] = card;
-                container.appendChild(renderCard(card));
+            container.classList.remove('packet-layout');
+
+            let serial = getNextSerial();
+
+            for (let p = 0; p < packets; p++, serial++) {
+                for (let r = 1; r <= rounds; r++) {
+                    const cardId = buildCardId(r, serial, rounds);
+                    const card = createCard(cardId, r, serial);
+                    gameState.cards[cardId] = card;
+                    container.appendChild(renderCard(card));
+                }
             }
-            
-            gameState.nextCardNumber = cardNum;
+
+            gameState.nextCardNumber = serial;
             saveGameState();
             updateCardUI();
-            alert(`Generated ${count} cards! Click Print All Cards to print them.`);
+
+            alert(rounds > 1
+                ? `Generated ${packets} packet(s) of ${rounds} cards. Click Print All Cards to print them.`
+                : `Generated ${packets} cards! Click Print All Cards to print them.`);
         }
         
-        function createCard(cardId) {
+        function createCard(cardId, round, packet) {
             const card = { 
-                id: cardId, 
+                id: cardId,
+                round: round || 1,
+                packet: packet || serialFromId(cardId),
                 B: generateColumn(1, 15), 
                 I: generateColumn(16, 30), 
                 N: generateColumn(31, 45), 
@@ -2263,10 +2527,15 @@
                     return `<div class="bingo-cell ${className}">${val}</div>`;
                 }).join('')
             ).join('');
+
+            const metaHtml = gameState.rounds > 1
+                ? `<div class="card-meta">Packet ${String(card.packet).padStart(3, '0')} · Round ${card.round} of ${gameState.rounds}</div>`
+                : '';
             
             div.innerHTML = `
                 <div class="card-header">
                     <div class="card-id">Card ID: ${card.id}</div>
+                    ${metaHtml}
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 5px;">
                         ${leftLogo ? `<img src="${leftLogo}" style="max-height: 40px; max-width: 80px; object-fit: contain;">` : '<div></div>'}
                         <div>
@@ -2288,8 +2557,7 @@
             }
             
             const container = getEl('cardsContainer');
-            container.innerHTML = '';
-            Object.values(gameState.cards).forEach(card => container.appendChild(renderCard(card)));
+            renderCardsForPrint(container, Object.values(gameState.cards));
             
             setTimeout(() => window.print(), CONFIG.PRINT_DELAY);
         }
@@ -2688,21 +2956,9 @@
 </html>`);
         }
         
-        // Highest card number in use, so cleared cards never reuse IDs.
-        // Max of the stored counter and the IDs actually present, so imported
-        // or hand-edited state can't collide either.
-        function getNextCardNumber() {
-            const prefix = gameState.cardPrefix || '';
-            const fromIds = Object.keys(gameState.cards).reduce((max, id) => {
-                const n = parseInt(String(id).replace(prefix, ''), 10);
-                return Number.isFinite(n) && n > max ? n : max;
-            }, 0);
-            const stored = Number.isFinite(gameState.nextCardNumber) ? gameState.nextCardNumber : 1;
-            return Math.max(fromIds + 1, stored, 1);
-        }
-
         function openResetModal() {
             getEl('resetCardCount').textContent = `(${Object.keys(gameState.cards).length})`;
+            getEl('resetExportStatus').textContent = '';
             getEl('resetModal').classList.add('open');
         }
 
@@ -2716,6 +2972,7 @@
         }
 
         function openClearModal() {
+            getEl('clearExportStatus').textContent = '';
             getEl('clearModal').classList.add('open');
         }
 
@@ -2751,6 +3008,7 @@
             saveGameState();
 
             getEl('cardsContainer').innerHTML = '';
+            getEl('cardsContainer').classList.remove('packet-layout');
             getEl('autoBtn').textContent = 'Auto Call: OFF';
             getEl('verificationResult').innerHTML = '';
             getEl('verifyCardId').value = '';
@@ -2779,7 +3037,8 @@
             gameState.currentPattern = 'normal';
             gameState.eventName = 'Charity Bingo Night';
             gameState.sponsorName = 'Sponsored by Local Business';
-            gameState.cardPrefix = 'A-';
+            gameState.cardPrefix = 'A';
+            gameState.rounds = 1;
             gameState.nextCardNumber = 1;
             gameState.autoCallSeconds = CONFIG.DEFAULT_AUTO_CALL_SECONDS;
             
@@ -2792,6 +3051,7 @@
             
             // Update ALL UI elements
             getEl('cardsContainer').innerHTML = '';
+            getEl('cardsContainer').classList.remove('packet-layout');
             getEl('autoBtn').textContent = 'Auto Call: OFF';
             getEl('callingMode').value = 'auto';
             toggleCallingMode();
@@ -2819,9 +3079,10 @@
             getEl('sponsorNameInput').value = gameState.sponsorName;
             getEl('cardPrefixInput').value = gameState.cardPrefix;
             getEl('autoCallInterval').value = gameState.autoCallSeconds;
+            getEl('roundCount').value = gameState.rounds;
             
             updateStorageMeter();
-            alert('All data cleared!');
+            setExportStatus('All data cleared.');
         }
         
         // Start the app

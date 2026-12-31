@@ -34,7 +34,7 @@ _Note: If you visit [https://commputethis.github.io/Bingo\_Master/](https://comm
 | _Backup, reset and clear options_ | _Dialog showing what is cleared and kept_ |
 
 | Clear Confirmation |
-| --- |
+| --- | --- |
 | [![Clear confirmation](https://github.com/commputethis/Bingo_Master/raw/main/screenshots/clear-dialog.png)](https://github.com/commputethis/Bingo_Master/blob/main/screenshots/clear-dialog.png) |
 | _Dialog showing what is deleted when nothing is kept_ |
 
@@ -45,6 +45,22 @@ _Note: If you visit [https://commputethis.github.io/Bingo\_Master/](https://comm
 Bingo Master is a fully-featured bingo management system designed for charity events, community gatherings, and bingo nights. It generates unique bingo cards, calls numbers, verifies winners, and displays game information - all running locally in your web browser.
 
 ## Recent Changes
+
+### Card packets replace the freeform card prefix
+
+Cards are now generated as **packets** across **rounds**, and the old Card ID Prefix field is a **Card ID Stem**.
+
+- A packet is one card per round, all sharing a serial number. Packet 14, round 1 and packet 14, round 5 are the same player, so a packet can be handed out once and played across the whole event.
+- Set **Rounds** to 1 to generate a plain card set with no round number. Use this when you only need a batch of cards and the round doesn't matter — enter the stem, set 1 round, and generate.
+- At one round the round segment is dropped from the ID entirely, giving `STEM-001` rather than `STEM-R1-001`.
+- The serial counter is shared across rounds and never reuses a number, so a cleared card's ID cannot collide with one already in a player's hands.
+
+### Printing is fixed-size, four cards per sheet
+
+- Cards are a constant size and never shrink or grow to fit. Four cards fill a sheet and a packet continues onto the next: 1–4 cards take one sheet, 5–8 take two, 9–12 take three.
+- A packet's first sheet carries a header such as `Packet 003 · 5 rounds`. Overflow sheets carry none, because every card already shows the packet serial in its own ID.
+- Single-round sets print as a flat run at the same card size, with no headers.
+- The page is set to US Letter portrait in the stylesheet, so the browser no longer scales the sheet down and leaves wide white borders.
 
 ### Five new winning patterns, Martini Glass removed
 
@@ -61,12 +77,16 @@ That makes 16 patterns. A saved game using the removed Martini Glass falls back 
 
 Both destructive actions in the Danger Zone now open a styled dialog instead of a browser `confirm()` box. Each lists exactly what is cleared and what survives, and offers an **Export backup first** button. The Clear All Data dialog notes that nothing is kept and points to Reset Game as the lighter option.
 
+### Export confirmation no longer covers the save dialog
+
+Exporting used to raise an alert that sat on top of the browser's save-location prompt. The confirmation is now inline text under the button you clicked and clears itself after a few seconds.
+
 ### Reset Game (Keep Settings)
 
 The Danger Zone on the Manage tab now offers **Reset Game (Keep Settings)** alongside **Clear All Data**.
 
 - Clears all generated cards, called numbers, board progress, the winning pattern (back to Normal) and the calling mode (back to Automatic), and stops the auto-call timer.
-- Keeps everything on the Settings tab: event name, sponsor name, card ID prefix, all four logos, auto-call interval, audio preferences and dark/light mode.
+- Keeps everything on the Settings tab: event name, sponsor name, card ID stem, all four logos, auto-call interval, audio preferences and dark/light mode.
 - Shows a confirmation dialog listing exactly what will be cleared and what will be kept before anything is deleted.
 - Includes an **Export backup first** button inside the dialog.
 
@@ -90,9 +110,10 @@ Saving used to fail silently when browser storage filled up. A failed save now s
 
 ### Card Management
 
-- **Generate unique bingo cards** with customizable ID prefixes
-- **Print 4 cards per page** on standard 8.5" x 11" paper
-- **Reprint specific cards** as needed
+- **Generate unique bingo cards** in packets, with a serial shared across rounds
+- **Card ID stem** to identify the event or round series on every card
+- **Print 4 cards per sheet** on US Letter paper, with packets continuing across sheets at a fixed card size
+- **Reprint specific cards** as needed, including a single round of a packet
 - **Track card inventory** with generated count display
 - **Export/Import** - Transfer cards and settings between computers
 
@@ -114,7 +135,7 @@ Saving used to fail silently when browser storage filled up. A failed save now s
 
 - **16 winning patterns**, each shown in the [Pattern Previews](#pattern-previews) section
 - **Visual pattern display** showing required spaces
-- **Instant card verification** by ID
+- **Instant card verification** by ID, including the round
 - **Fraud prevention** with unique card tracking
 
 ### Display Options
@@ -204,16 +225,17 @@ Your data is stored in your browser's local storage just like the downloaded ver
 2. **Configure Settings** (Settings tab):
    - Enter your **Event Name**
    - Enter **Sponsor Name** (appears on cards)
-   - Set **Card ID Prefix** (e.g., "A-", "GAME-")
+   - Set the **Card ID Stem** (e.g., "A-", "GAME-")
    - Upload **logos** (optional - left and right sides)
    - Adjust **Auto-Call Interval** if needed
    - Configure **Audio** settings
    - Choose **Dark Mode** or **Light Mode**
 3. **Generate Cards** (Generate Cards tab):
-   - Enter number of cards needed
+   - Enter the **stem**, the **number of packets** and the **number of rounds**
+   - Set rounds to **1** if the round doesn't matter
    - Click **Generate Cards**
-   - Click **Print All Cards (4 per page)**
-   - Distribute printed cards to players
+   - Click **Print All Cards**
+   - Distribute printed cards to players, one packet per player
 4. **Export Backup** (Manage tab - recommended):
    - Click **Export All Data**
    - Save the `.json` file as backup
@@ -246,7 +268,7 @@ Your data is stored in your browser's local storage just like the downloaded ver
 ### Verify Winners
 
 1. Go to **Verify Winner** tab
-2. Enter **Card ID** when player calls bingo
+2. Enter the full **Card ID**, including the round, when player calls bingo
 3. Click **Verify Card**
 4. System confirms if pattern is complete
 
@@ -270,6 +292,20 @@ Your data is stored in your browser's local storage just like the downloaded ver
 - Use with physical bingo cage/caller
 - Audio only speaks if "Speak Manual Calls" setting is ON
 - Undo button available for mistakes
+
+## Card Packets and Rounds
+
+A packet is one card per round of the event, and every card in it shares a serial number. Hand one packet to one player and their card stays consistent across rounds — packet 14 round 1 and packet 14 round 5 are the same person.
+
+| Setting | What it does |
+| --- | --- |
+| Card ID Stem | Front text on every ID, such as `R-` |
+| Packets | One serial per player |
+| Rounds | Rounds covered by each packet |
+
+IDs read `STEM-R3-014` — packet 14, round 3. At 1 round the segment is dropped, giving `STEM-014`, for when the round doesn't matter.
+
+Cards are a fixed size, so a ten-round packet prints as sheets of 4, 4 and 2, and only the first sheet is headed. Select individual cards in the reprint list to reproduce a single round.
 
 ## Audio Settings
 
@@ -299,11 +335,14 @@ Your data is stored in your browser's local storage just like the downloaded ver
 
 ## Printing Tips
 
-- Use **Portrait orientation** (cards print 2x2 = 4 per page)
-- **Card stock** recommended for durability
-- **Color printing** optional - works in grayscale
-- Each card shows: Event Name, Sponsor, Card ID, and bingo grid
-- Standard 8.5" x 11" paper
+- Use **Portrait orientation**. The stylesheet sets US Letter portrait itself, so match your paper to it.
+- Leave browser margins on **Default**. The stylesheet supplies its own side and top margins.
+- Set the print scale to **100%** if your browser offers one.
+- Disable **"Print headers and footers"** so the page title and URL don't appear on cards.
+- Cards are a fixed size and never shrink to fit. A long packet simply uses more sheets.
+- **Card stock** recommended for durability.
+- **Color printing** optional - works in grayscale.
+- Each card shows: Event Name, Sponsor, Card ID, and bingo grid.
 
 ## Winning Patterns
 
@@ -363,7 +402,7 @@ Browsers cap LocalStorage at roughly 5MB per site. The Settings tab shows curren
 
 ### Cards not printing correctly?
 
-- Ensure print margins are set to "Minimum" or "None"
+- If cards print small with wide white borders, the browser is scaling the sheet. Set the print scale to 100% and check that the paper size is US Letter.
 - Disable "Print headers and footers" in browser print settings
 - Try Chrome or Edge for best print compatibility
 
